@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>大發家 - 杜拜開心果脆脆罐材料計算機</title>
+    <style>
+        :root {
+            --primary-color: #2d3e26; /* 深開心果綠 */
+            --accent-color: #c5a059;  /* 奢華金 */
+            --bg-color: #f4f7f2;       /* 淺綠白底 */
+            --card-bg: #ffffff;
+        }
+
+        body {
+            font-family: 'PingFang TC', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--primary-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 650px;
+            width: 100%;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 8px 24px rgba(45, 62, 38, 0.1);
+            border: 1px solid rgba(197, 160, 89, 0.2);
+        }
+
+        /* 品牌名稱大字樣 */
+        .brand-name {
+            text-align: center;
+            color: var(--primary-color);
+            font-size: 38px;
+            font-weight: 800;
+            margin: 0 0 5px 0;
+            letter-spacing: 4px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #4a5f43;
+            font-size: 20px;
+            margin: 0 0 8px 0;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        /* 規格標示樣式 */
+        .spec-label {
+            text-align: center;
+            color: #607556;
+            font-size: 14px;
+            margin-bottom: 30px;
+            font-weight: bold;
+            background-color: #f0f5ee;
+            display: block;
+            padding: 6px 0;
+            border-radius: 20px;
+            letter-spacing: 0.5px;
+        }
+
+        .mode-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .mode-btn {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid var(--accent-color);
+            background: transparent;
+            color: var(--primary-color);
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            font-size: 15px;
+        }
+
+        .mode-btn.active {
+            background: var(--primary-color);
+            color: #fff;
+            border-color: var(--primary-color);
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            background: #fafbfa;
+            padding: 18px;
+            border-radius: 8px;
+            border-left: 4px solid var(--accent-color);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d1d9cf;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 16px;
+            color: var(--primary-color);
+            background-color: #fff;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(197, 160, 89, 0.2);
+        }
+
+        .results-section {
+            margin-top: 30px;
+        }
+
+        .results-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            border-bottom: 2px solid var(--bg-color);
+            padding-bottom: 8px;
+            color: var(--primary-color);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 14px 10px;
+            border-bottom: 1px solid #edf1ec;
+            font-size: 14px;
+        }
+
+        th {
+            background-color: #fafbfa;
+            font-weight: 600;
+        }
+
+        .text-right {
+            text-align: right;
+        }
+
+        .highlight-row {
+            background-color: rgba(197, 160, 89, 0.08) !important;
+        }
+
+        .unit {
+            color: #7a8a73;
+            font-size: 13px;
+            margin-left: 2px;
+        }
+
+        .ratio-hint {
+            color: #8da385;
+            font-size: 12px;
+            margin-left: 4px;
+            font-weight: normal;
+            display: block; 
+        }
+
+        .loss-col {
+            color: #b32d2d; 
+            font-weight: 600;
+        }
+
+        .summary-box {
+            background-color: #f0f5ee;
+            border: 1px dashed var(--accent-color);
+        }
+        
+        .summary-box td {
+            padding: 14px 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="brand-name">大發家</div>
+    <h1>Dubai Style Jar 計算機</h1>
+    <div class="spec-label">淨重 270 ± 5g</div>
+
+    <div class="mode-selector">
+        <button class="mode-btn active" onclick="switchMode('jars')">按罐數計算</button>
+        <button class="mode-btn" onclick="switchMode('ingredient')">按單一材料推算</button>
+    </div>
+
+    <div id="jarsMode" class="input-group">
+        <label for="jarCount">預計製作罐數：</label>
+        <input type="number" id="jarCount" value="1" min="0.01" step="any" oninput="calculateByJars()">
+    </div>
+
+    <div id="ingredientMode" class="input-group" style="display: none;">
+        <label for="targetIngredient">選擇手邊現有的材料：</label>
+        <select id="targetIngredient" onchange="calculateByIngredient()">
+            </select>
+        <label for="ingredientWeight" style="margin-top: 15px;">輸入現有重量 (g)：</label>
+        <input type="number" id="ingredientWeight" value="100" min="0" step="any" oninput="calculateByIngredient()">
+    </div>
+
+    <div class="results-section">
+        <div class="results-title">純食材配方總額 (含 3% 損耗對照)</div>
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 35%;">材料名稱 (比例)</th>
+                    <th class="text-right" style="width: 32.5%;">原本分量</th>
+                    <th class="text-right loss-col" style="width: 32.5%;">+3% 損耗備料</th>
+                </tr>
+            </thead>
+            <tbody id="recipeTableBody">
+                </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    // 純食材 1 罐基礎配方比例 (總重計 270g) 與對應的原始百分比
+    const baseRecipe = {
+        "開心果": { weight: 128.8, ratio: "47.7%" },
+        "開心果膏 (Paste)": { weight: 54.3, ratio: "20.1%" },
+        "脆脆 (卡達伊夫)": { weight: 42.7, ratio: "15.8%" },
+        "油": { weight: 32.1, ratio: "11.9%" },
+        "糖": { weight: 12.2, ratio: "4.5%" }
+    };
+
+    let currentMode = 'jars';
+
+    window.onload = function() {
+        initIngredientOptions();
+        calculateByJars();
+    };
+
+    // 初始化下拉選單
+    function initIngredientOptions() {
+        const select = document.getElementById('targetIngredient');
+        select.innerHTML = '';
+        for (let key in baseRecipe) {
+            let option = document.createElement('option');
+            option.value = key;
+            option.innerText = `${key} (${baseRecipe[key].ratio})`;
+            select.appendChild(option);
+        }
+    }
+
+    // 切換模式
+    function switchMode(mode) {
+        currentMode = mode;
+        const btns = document.querySelectorAll('.mode-btn');
+        if(mode === 'jars') {
+            btns[0].classList.add('active');
+            btns[1].classList.remove('active');
+            document.getElementById('jarsMode').style.display = 'block';
+            document.getElementById('ingredientMode').style.display = 'none';
+            calculateByJars();
+        } else {
+            btns[0].classList.remove('active');
+            btns[1].classList.add('active');
+            document.getElementById('jarsMode').style.display = 'none';
+            document.getElementById('ingredientMode').style.display = 'block';
+            calculateByIngredient();
+        }
+    }
+
+    // 模式一：輸入罐數
+    function calculateByJars() {
+        const jars = parseFloat(document.getElementById('jarCount').value) || 0;
+        renderResults(jars);
+    }
+
+    // 模式二：單一材料反推
+    function calculateByIngredient() {
+        const target = document.getElementById('targetIngredient').value;
+        const weight = parseFloat(document.getElementById('ingredientWeight').value) || 0;
+        
+        const baseWeight = baseRecipe[target].weight;
+        const estimatedJars = baseWeight > 0 ? (weight / baseWeight) : 0;
+        
+        renderResults(estimatedJars, target);
+    }
+
+    // 渲染表格
+    function renderResults(factor, highlightKey = null) {
+        const tbody = document.getElementById('recipeTableBody');
+        tbody.innerHTML = '';
+
+        // 如果是反推模式，最上面顯示預估可做幾罐
+        if (currentMode === 'ingredient') {
+            let row = document.createElement('tr');
+            row.classList.add('summary-box');
+            row.innerHTML = `<td colspan="2"><strong>✨ 預估可製作總罐數</strong></td><td class="text-right"><strong>${factor.toFixed(2)} 罐</strong></td>`;
+            tbody.appendChild(row);
+        }
+
+        // 渲染純材料克數與比例備註
+        for (let ingredient in baseRecipe) {
+            let row = document.createElement('tr');
+            if (ingredient === highlightKey) {
+                row.classList.add('highlight-row');
+            }
+            
+            // 計算原本分量與包含 3% 損耗的分量
+            let originalNeeded = baseRecipe[ingredient].weight * factor;
+            let lossNeeded = originalNeeded * 1.03; 
+            
+            let displayOriginal = originalNeeded === 0 ? 0 : originalNeeded.toFixed(1);
+            let displayLoss = lossNeeded === 0 ? 0 : lossNeeded.toFixed(1);
+            let ratio = baseRecipe[ingredient].ratio;
+
+            row.innerHTML = `
+                <td><strong>${ingredient}</strong><span class="ratio-hint">比例: ${ratio}</span></td>
+                <td class="text-right"><span>${displayOriginal}</span><span class="unit">g</span></td>
+                <td class="text-right loss-col"><span>${displayLoss}</span><span class="unit">g</span></td>
+            `;
+            tbody.appendChild(row);
+        }
+    }
+</script>
+
+</body>
+</html>
