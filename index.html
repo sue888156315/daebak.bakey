@@ -1,338 +1,2388 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>大發家 - 杜拜開心果脆脆罐材料計算機</title>
-    <style>
-        :root {
-            --primary-color: #2d3e26; /* 深開心果綠 */
-            --accent-color: #c5a059;  /* 奢華金 */
-            --bg-color: #f4f7f2;       /* 淺綠白底 */
-            --card-bg: #ffffff;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大發家甜品成本管理系統</title>
+<style>
+  :root {
+    --bg: #f6f4ef;
+    --card: #ffffff;
+    --primary: #1f4e3d;
+    --primary-light: #e8f1ed;
+    --accent: #b8860b;
+    --accent-light: #fbf5e6;
+    --text: #22252a;
+    --muted: #667085;
+    --border: #e2e5e9;
+    --danger: #c93b2b;
+    --success: #15803d;
+    --shadow: 0 4px 16px rgba(16, 24, 40, 0.06);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  header {
+    background: var(--primary);
+    color: #fff;
+    padding: 28px 24px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 8px;
+  }
+  header h1 { margin: 0; font-size: 30px; letter-spacing: 2px; font-weight: 800; }
+  header .header-motto { margin: 6px 0 0; font-size: 16.5px; color: #f6e7c1; font-weight: 600; letter-spacing: 0.6px; }
+  header .header-goal { margin: 4px 0 0; font-size: 14.5px; color: #d8e8e1; letter-spacing: 0.4px; }
 
-        body {
-            font-family: 'PingFang TC', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-            background-color: var(--bg-color);
-            color: var(--primary-color);
-            margin: 0;
-            padding: 20px;
-            display: flex;
-            justify-content: center;
-        }
 
-        .container {
-            max-width: 650px;
-            width: 100%;
-            background: var(--card-bg);
-            padding: 30px;
-            border-radius: 16px;
-            box-shadow: 0 8px 24px rgba(45, 62, 38, 0.1);
-            border: 1px solid rgba(197, 160, 89, 0.2);
-        }
+  /* 2027 Plan View (inspired by user screenshots) */
+  .plan-motto-banner {
+    background: linear-gradient(135deg, #f3f9f6 0%, #fbf5e6 100%);
+    border: 1px solid #d5e2dc;
+    border-radius: 14px;
+    padding: 16px 20px;
+    text-align: center;
+    margin-bottom: 18px;
+  }
+  .plan-motto-banner .motto {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--primary);
+    margin: 0 0 6px;
+    letter-spacing: 0.4px;
+  }
+  .plan-motto-banner .goal {
+    font-size: 13.5px;
+    color: #555;
+    margin: 0;
+  }
+  .plan-cat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 16px;
+  }
+  .plan-cat-card {
+    background: #ffffff;
+    border: 1px solid #eaecef;
+    border-radius: 22px;
+    padding: 20px 20px 18px;
+    min-height: 155px;
+    box-shadow: 0 6px 20px rgba(16, 24, 40, 0.05);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+    position: relative;
+  }
+  .plan-cat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(16, 24, 40, 0.08);
+    border-color: #cbd5d0;
+  }
+  .plan-cat-icon {
+    font-size: 26px;
+    color: #6b8e78;
+    line-height: 1;
+  }
+  .plan-cat-name {
+    font-size: 18px;
+    font-weight: 700;
+    color: #22252a;
+    margin-top: 26px;
+  }
+  .plan-cat-count {
+    font-size: 13px;
+    color: #8a94a6;
+    margin-top: 4px;
+  }
+  .plan-cat-add {
+    background: #6ea152;
+    color: #ffffff;
+    border: none;
+    border-radius: 22px;
+    min-height: 155px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(110, 161, 82, 0.28);
+    transition: background 0.15s, transform 0.15s;
+  }
+  .plan-cat-add:hover {
+    background: #5e8c45;
+    transform: translateY(-2px);
+  }
+  .plan-cat-add .plus {
+    font-size: 38px;
+    font-weight: 300;
+    line-height: 1;
+  }
+  .plan-cat-add span {
+    font-size: 13px;
+    font-weight: 600;
+    margin-top: 6px;
+    opacity: 0.95;
+  }
+  .plan-detail-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .plan-back-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 99px;
+    background: #fff;
+    border: 1px solid var(--border);
+    box-shadow: 0 3px 10px rgba(0,0,0,0.06);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    color: #222;
+    padding: 0;
+  }
+  .plan-back-btn:hover { background: #f3f4f6; }
+  .plan-task-item {
+    background: #fff;
+    border: 1px solid #eceef1;
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    transition: border-color 0.15s;
+  }
+  .plan-task-item.done {
+    opacity: 0.62;
+    background: #fafbfc;
+  }
+  .plan-task-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .plan-check {
+    width: 22px;
+    height: 22px;
+    border-radius: 99px;
+    border: 2px solid #9aa3ad;
+    background: #fff;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 13px;
+    padding: 0;
+  }
+  .plan-check.checked {
+    background: #6ea152;
+    border-color: #6ea152;
+  }
+  .plan-task-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #22252a;
+    flex: 1;
+    cursor: pointer;
+  }
+  .plan-task-item.done .plan-task-title {
+    text-decoration: line-through;
+    color: #8a94a6;
+  }
+  .plan-task-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+    padding-left: 34px;
+  }
+  .plan-link-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    background: #f0f5f2;
+    color: var(--primary);
+    padding: 4px 10px;
+    border-radius: 99px;
+    text-decoration: none;
+    border: 1px solid #d2e2da;
+  }
+  .plan-link-chip:hover { background: #e1ede6; }
+  .plan-photo-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+    padding-left: 34px;
+  }
+  .plan-photo-thumb {
+    position: relative;
+    width: 88px;
+    height: 88px;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .plan-photo-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .plan-photo-del {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    background: rgba(0,0,0,0.62);
+    color: #fff;
+    border: none;
+    border-radius: 99px;
+    width: 20px;
+    height: 20px;
+    font-size: 11px;
+    padding: 0;
+    line-height: 20px;
+  }
+  .plan-task-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+    padding-left: 34px;
+  }
+  .plan-add-task-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #fff;
+    border: 1px solid #e2e5e9;
+    border-radius: 99px;
+    padding: 10px 22px;
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #22252a;
+    box-shadow: 0 6px 18px rgba(16, 24, 40, 0.08);
+    margin-top: 14px;
+  }
+  .plan-add-task-pill .circle-plus {
+    width: 22px;
+    height: 22px;
+    border-radius: 99px;
+    background: #6ea152;
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    line-height: 1;
+  }
+  .plan-add-task-pill:hover {
+    background: #f8faf8;
+    border-color: #6ea152;
+  }
 
-        /* 品牌名稱大字樣 */
-        .brand-name {
-            text-align: center;
-            color: var(--primary-color);
-            font-size: 38px;
-            font-weight: 800;
-            margin: 0 0 5px 0;
-            letter-spacing: 4px;
-        }
+  /* Add New Product dashed card inside product-grid */
+  .prod-card.add-card {
+    border: 2px dashed #b8c4c0;
+    background: rgba(255, 255, 255, 0.55);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: var(--primary);
+    min-height: 112px;
+    box-shadow: none;
+  }
+  .prod-card.add-card:hover {
+    border-color: var(--primary);
+    background: var(--primary-light);
+  }
+  .prod-card.add-card .add-icon {
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .prod-card.add-card .add-label {
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .prod-card.add-card .add-sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  button {
+    cursor: pointer;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: 0.15s;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: #163a2d; }
+  .btn-accent { background: var(--accent); color: #fff; }
+  .btn-accent:hover { background: #9a7009; }
+  .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+  .btn-outline:hover { background: #f3f4f6; }
+  .btn-ghost { background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.28); }
+  .btn-ghost:hover { background: rgba(255,255,255,0.24); }
+  .btn-danger { background: #fee2e2; color: var(--danger); padding: 4px 9px; font-size: 12px; }
+  .btn-danger:hover { background: #fecaca; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
 
-        h1 {
-            text-align: center;
-            color: #4a5f43;
-            font-size: 20px;
-            margin: 0 0 8px 0;
-            letter-spacing: 1px;
-            font-weight: 600;
-        }
+  .container { max-width: 1240px; margin: 0 auto; padding: 20px; }
 
-        /* 規格標示樣式 */
-        .spec-label {
-            text-align: center;
-            color: #607556;
-            font-size: 14px;
-            margin-bottom: 30px;
-            font-weight: bold;
-            background-color: #f0f5ee;
-            display: block;
-            padding: 6px 0;
-            border-radius: 20px;
-            letter-spacing: 0.5px;
-        }
+  /* Tabs */
+  .tabs { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+  .tab-btn {
+    padding: 10px 18px;
+    border-radius: 10px;
+    background: #fff;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    font-size: 14px;
+  }
+  .tab-btn.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
 
-        .mode-selector {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 25px;
-        }
+  /* Product Selector Cards */
+  .product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  .prod-card {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    transition: 0.15s;
+    position: relative;
+  }
+  .prod-card:hover { border-color: #9eb8ae; }
+  .prod-card.active {
+    border-color: var(--primary);
+    background: linear-gradient(to bottom right, #ffffff, #f3f9f6);
+  }
+  .prod-card .badge {
+    display: inline-block;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 99px;
+    background: var(--accent-light);
+    color: var(--accent);
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .prod-card h3 { margin: 0 0 8px; font-size: 17px; }
+  .prod-meta { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); }
+  .prod-meta strong { color: var(--text); font-size: 15px; }
 
-        .mode-btn {
-            flex: 1;
-            padding: 12px;
-            border: 1px solid var(--accent-color);
-            background: transparent;
-            color: var(--primary-color);
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: bold;
-            transition: all 0.3s;
-            font-size: 15px;
-        }
+  /* Layout Grid */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1.45fr 1fr;
+    gap: 18px;
+  }
+  @media (max-width: 960px) {
+    .main-grid { grid-template-columns: 1fr; }
+  }
 
-        .mode-btn.active {
-            background: var(--primary-color);
-            color: #fff;
-            border-color: var(--primary-color);
-        }
+  .card {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 18px 20px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    margin-bottom: 18px;
+  }
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .card-header h2 { margin: 0; font-size: 16px; color: var(--primary); }
 
-        .input-group {
-            margin-bottom: 20px;
-            background: #fafbfa;
-            padding: 18px;
-            border-radius: 8px;
-            border-left: 4px solid var(--accent-color);
-            box-shadow: 0 2px 8px rgba(0,0,0,0.02);
-        }
+  /* Packaging Calculator Box */
+  .pack-calc-box {
+    background: #fcfbf8;
+    border: 1px solid #e6dbc2;
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+  }
+  .pack-calc-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+  .pack-calc-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px 10px;
+    margin-bottom: 10px;
+  }
+  .pack-result-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    background: #fff;
+    border: 1px solid #eadfc8;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+  .pack-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .preset-chip {
+    background: #fff;
+    border: 1px solid #d5dbe2;
+    color: var(--text);
+    padding: 4px 9px;
+    border-radius: 99px;
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+  .preset-chip:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: var(--primary-light);
+  }
 
-        label {
-            display: block;
-            margin-bottom: 8px;
-            font-weight: 600;
-            font-size: 15px;
-        }
+  /* Packaging Management Grid (Tab 4) */
+  .pkg-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .pkg-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 16px;
+  }
+  .pkg-card {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: #fff;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(16, 24, 40, 0.04);
+    display: flex;
+    flex-direction: column;
+  }
+  .pkg-img-wrap {
+    position: relative;
+    height: 170px;
+    background: #f4f5f7;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .pkg-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .pkg-img-placeholder {
+    text-align: center;
+    color: var(--muted);
+    font-size: 12.5px;
+    padding: 12px;
+  }
+  .pkg-img-actions {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    display: flex;
+    gap: 6px;
+  }
+  .pkg-body {
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+  }
+  .pkg-row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .pkg-qty-box {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 8px;
+  }
+  .pkg-qty-box button {
+    padding: 3px 9px;
+    font-size: 13px;
+    border-radius: 6px;
+  }
+  .pkg-qty-box input {
+    text-align: center;
+    font-weight: 700;
+    font-size: 15px;
+    padding: 4px;
+  }
+  .stock-low {
+    color: var(--danger);
+    font-weight: 700;
+    font-size: 11.5px;
+  }
+  .stock-ok {
+    color: var(--success);
+    font-weight: 700;
+    font-size: 11.5px;
+  }
 
-        input, select {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #d1d9cf;
-            border-radius: 6px;
-            box-sizing: border-box;
-            font-size: 16px;
-            color: var(--primary-color);
-            background-color: #fff;
-        }
+  /* KPI Boxes */
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 640px) {
+    .kpi-row { grid-template-columns: repeat(2, 1fr); }
+  }
+  .kpi {
+    background: #f9fafb;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+  }
+  .kpi.highlight { background: var(--primary-light); border-color: #b7d4c8; }
+  .kpi span { display: block; font-size: 12px; color: var(--muted); }
+  .kpi strong { display: block; font-size: 19px; margin-top: 4px; color: var(--text); }
+  .kpi.highlight strong { color: var(--primary); }
 
-        input:focus, select:focus {
-            outline: none;
-            border-color: var(--accent-color);
-            box-shadow: 0 0 0 3px rgba(197, 160, 89, 0.2);
-        }
+  /* Tables */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 9px 8px; text-align: left; border-bottom: 1px solid var(--border); }
+  th { background: #f8f9fa; color: var(--muted); font-weight: 600; white-space: nowrap; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  input[type="text"], input[type="number"], select {
+    padding: 6px 8px;
+    border: 1px solid #cfd5dc;
+    border-radius: 6px;
+    font-size: 13px;
+    width: 100%;
+  }
+  input[type="number"] { text-align: right; }
 
-        .results-section {
-            margin-top: 30px;
-        }
+  /* Layer Breakdown Box */
+  .breakdown-box {
+    background: #fcfbf8;
+    border: 1px solid #eadfc8;
+    border-radius: 10px;
+    padding: 14px;
+    margin-top: 14px;
+  }
+  .breakdown-box h4 { margin: 0 0 10px; color: var(--accent); font-size: 14px; }
+  .layer-group { margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px dashed #e5dcc7; }
+  .layer-group:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+  .layer-title { font-weight: 700; font-size: 13px; color: var(--primary); margin-bottom: 4px; }
+  .layer-items {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 4px 12px;
+    font-size: 12.5px;
+    color: #444;
+  }
 
-        .results-title {
-            font-size: 18px;
-            font-weight: bold;
-            margin-bottom: 15px;
-            border-bottom: 2px solid var(--bg-color);
-            padding-bottom: 8px;
-            color: var(--primary-color);
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        th, td {
-            text-align: left;
-            padding: 14px 10px;
-            border-bottom: 1px solid #edf1ec;
-            font-size: 14px;
-        }
-
-        th {
-            background-color: #fafbfa;
-            font-weight: 600;
-        }
-
-        .text-right {
-            text-align: right;
-        }
-
-        .highlight-row {
-            background-color: rgba(197, 160, 89, 0.08) !important;
-        }
-
-        .unit {
-            color: #7a8a73;
-            font-size: 13px;
-            margin-left: 2px;
-        }
-
-        .ratio-hint {
-            color: #8da385;
-            font-size: 12px;
-            margin-left: 4px;
-            font-weight: normal;
-            display: block; 
-        }
-
-        .loss-col {
-            color: #b32d2d; 
-            font-weight: 600;
-        }
-
-        .summary-box {
-            background-color: #f0f5ee;
-            border: 1px dashed var(--accent-color);
-        }
-        
-        .summary-box td {
-            padding: 14px 10px;
-        }
-    </style>
+  /* Combo Cards */
+  .combo-item {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 10px;
+    background: #fafafa;
+  }
+  .combo-top {
+    display: grid;
+    grid-template-columns: 1.5fr 0.7fr 0.9fr 0.9fr auto;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  @media (max-width: 600px) {
+    .combo-top { grid-template-columns: 1fr 1fr; }
+  }
+  .combo-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 12.5px;
+    background: #fff;
+    padding: 8px 10px;
+    border-radius: 6px;
+    border: 1px solid #eceef0;
+  }
+  .margin-good { color: var(--success); font-weight: 700; }
+  .hidden { display: none !important; }
+  .note { font-size: 12px; color: var(--muted); margin-top: 6px; }
+</style>
 </head>
 <body>
 
+<header>
+  <div>
+    <h1>大發家甜品成本管理系統</h1>
+  </div>
+</header>
+
 <div class="container">
-    <div class="brand-name">大發家</div>
-    <h1>Dubai Style Jar 計算機</h1>
-    <div class="spec-label">淨重 270 ± 5g</div>
+  <!-- 導覽分頁 -->
+  <div class="tabs">
+    <button class="tab-btn active" id="tab-calc" onclick="switchTab('calc')">品項成本與毛利試算</button>
+    <button class="tab-btn" id="tab-overview" onclick="switchTab('overview')">全品項毛利總覽表</button>
+    <button class="tab-btn" id="tab-bundles" onclick="switchTab('bundles')">跨品項活動組合</button>
+    <button class="tab-btn" id="tab-ingredients" onclick="switchTab('ingredients')">原料進價</button>
+    <button class="tab-btn" id="tab-packaging" onclick="switchTab('packaging')">包材管理</button>
+    <button class="tab-btn" id="tab-plan" onclick="switchTab('plan')">2027計畫</button>
+  </div>
 
-    <div class="mode-selector">
-        <button class="mode-btn active" onclick="switchMode('jars')">按罐數計算</button>
-        <button class="mode-btn" onclick="switchMode('ingredient')">按單一材料推算</button>
-    </div>
+  <!-- 分頁一：品項成本與毛利試算 -->
+  <div id="view-calc">
+    <!-- 頂部並列品項卡片 -->
+    <div class="product-grid" id="product-cards"></div>
 
-    <div id="jarsMode" class="input-group">
-        <label for="jarCount">預計製作罐數：</label>
-        <input type="number" id="jarCount" value="1" min="0.01" step="any" oninput="calculateByJars()">
-    </div>
+    <div class="main-grid">
+      <!-- 左側：單品配方與成本拆解 -->
+      <div>
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 id="active-prod-title">品項成本明細</h2>
+              <span class="note" id="active-prod-subtitle"></span>
+            </div>
+          </div>
 
-    <div id="ingredientMode" class="input-group" style="display: none;">
-        <label for="targetIngredient">選擇手邊現有的材料：</label>
-        <select id="targetIngredient" onchange="calculateByIngredient()">
-            </select>
-        <label for="ingredientWeight" style="margin-top: 15px;">輸入現有重量 (g)：</label>
-        <input type="number" id="ingredientWeight" value="100" min="0" step="any" oninput="calculateByIngredient()">
-    </div>
+          <div class="kpi-row" id="product-kpis"></div>
 
-    <div class="results-section">
-        <div class="results-title">純食材配方總額 (含 3% 損耗對照)</div>
-        <table>
-            <thead>
+          <div class="table-wrap">
+            <table>
+              <thead>
                 <tr>
-                    <th style="width: 35%;">材料名稱 (比例)</th>
-                    <th class="text-right" style="width: 32.5%;">原本分量</th>
-                    <th class="text-right loss-col" style="width: 32.5%;">+3% 損耗備料</th>
+                  <th style="width:30%">材料 / 項目名稱</th>
+                  <th class="num" style="width:16%">用量 (g/片)</th>
+                  <th class="num" style="width:14%">成本佔比</th>
+                  <th class="num" style="width:18%">單位成本</th>
+                  <th class="num" style="width:16%">單份成本</th>
+                  <th style="width:6%"></th>
                 </tr>
-            </thead>
-            <tbody id="recipeTableBody">
-                </tbody>
-        </table>
+              </thead>
+              <tbody id="recipe-tbody"></tbody>
+              <tfoot id="recipe-tfoot"></tfoot>
+            </table>
+          </div>
+
+          <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <select id="add-ing-select" style="max-width:250px;"></select>
+            <input type="number" id="add-ing-grams" placeholder="用量 (g/片)" step="0.1" style="max-width:110px;">
+            <button class="btn-primary" onclick="addRecipeRow()">＋ 加入材料</button>
+          </div>
+
+          <!-- 層次/製作說明拆解 -->
+          <div id="layer-breakdown-container"></div>
+        </div>
+      </div>
+
+      <!-- 右側：包材計算機、單品包材與定價、銷售組合 -->
+      <div>
+        <div class="card">
+          <div class="card-header">
+            <h2>單品包材、攤提與定價設定</h2>
+          </div>
+
+          <!-- 上方新增區塊：包材進價、運費與平均單包材試算 -->
+          <div class="pack-calc-box">
+            <div class="pack-calc-title">
+              <span>包材進價與運費平均試算器</span>
+              <button class="btn-outline btn-sm" onclick="savePackPreset()">＋ 存為常用紀錄</button>
+            </div>
+            <div class="pack-calc-grid">
+              <div>
+                <span class="note">包材名稱 / 備註</span>
+                <input type="text" id="pack-calc-name" placeholder="例：9x9 蛋糕盒 100入" onchange="updatePackCalcState()">
+              </div>
+              <div>
+                <span class="note">採購數量 (組/個)</span>
+                <input type="number" min="1" step="1" id="pack-calc-qty" value="100" oninput="renderPackCalculator()">
+              </div>
+              <div>
+                <span class="note">包材進價總額 (元)</span>
+                <input type="number" min="0" step="0.01" id="pack-calc-price" value="0" oninput="renderPackCalculator()">
+              </div>
+              <div>
+                <span class="note">運費 / 其他攤提 (元)</span>
+                <input type="number" min="0" step="0.01" id="pack-calc-shipping" value="0" oninput="renderPackCalculator()">
+              </div>
+            </div>
+            <div class="pack-result-bar">
+              <div>
+                總支出：<strong id="pack-calc-total">$0.00</strong> | 
+                平均單組：<strong style="color:var(--primary); font-size:15px;" id="pack-calc-unit">$0.00</strong>
+              </div>
+              <button class="btn-accent btn-sm" onclick="applyPackCalcToProduct()">套用至目前品項</button>
+            </div>
+            <div class="pack-presets" id="pack-presets-list"></div>
+          </div>
+
+          <!-- 直接修改每個品項的包材與攤提成本 -->
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px;">
+            <div>
+              <label class="note" style="font-weight:700; color:var(--text);">單份包材與攤提成本 (元 · 可直接改)</label>
+              <input type="number" id="input-pack-cost" step="0.01" onchange="updateProductMeta()">
+            </div>
+            <div>
+              <label class="note" style="font-weight:700; color:var(--text);">正式單品售價 (元 · 可直接改)</label>
+              <input type="number" id="input-sell-price" onchange="updateProductMeta()">
+            </div>
+          </div>
+          <div style="margin-bottom:12px;">
+            <label class="note">包材與攤提內容說明</label>
+            <input type="text" id="input-pack-desc" onchange="updateProductMeta()">
+          </div>
+
+          <div style="display:flex; gap:8px; align-items:center; background:#f8fafc; padding:10px; border-radius:8px; border:1px solid var(--border);">
+            <span class="note" style="margin:0; white-space:nowrap;">目標毛利率反推售價：</span>
+            <input type="number" id="target-margin-input" value="70" style="max-width:75px;">
+            <span class="note" style="margin:0;">%</span>
+            <button class="btn-outline" onclick="applyTargetMargin()">套用建議售價 (<span id="suggested-price-text">$0</span>)</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>銷售組合與優惠毛利分析</h2>
+            <button class="btn-accent" onclick="addComboRow()">＋ 新增組合</button>
+          </div>
+          <div class="note" style="margin-bottom:10px;">可設定單入、兩入優惠組或禮盒組，系統自動帶入食材＋包材總成本計算真實毛利。</div>
+          <div id="combo-list"></div>
+        </div>
+      </div>
     </div>
+  </div>
+
+  <!-- 分頁二：全品項毛利總覽表 -->
+  <div id="view-overview" class="hidden">
+    <div class="card">
+      <div class="card-header">
+        <h2>全品項與銷售方案毛利總覽對照表</h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>品項 / 銷售方案</th>
+              <th class="num">單份淨重</th>
+              <th class="num">正式售價</th>
+              <th class="num">純食材成本</th>
+              <th class="num">包材/攤提</th>
+              <th class="num">直接總成本</th>
+              <th class="num">淨毛利額</th>
+              <th class="num">真實毛利率</th>
+            </tr>
+          </thead>
+          <tbody id="overview-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 分頁：跨品項活動組合 -->
+  <div id="view-bundles" class="hidden">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2>跨品項活動組合試算（A商品 ＋ B商品）</h2>
+          <span class="note">可自由搭配不同品項與數量，系統會自動加總原價、食材成本、包材成本，算出活動優惠後的真實毛利。</span>
+        </div>
+        <button class="btn-primary" onclick="addBundle()">＋ 新增活動組合</button>
+      </div>
+      <div id="bundle-list"></div>
+    </div>
+  </div>
+
+  <!-- 分頁三：原料庫與半成品進價 -->
+  <div id="view-ingredients" class="hidden">
+    <div class="card">
+      <div class="card-header">
+        <h2>原料與半成品進價庫（修改價格自動重算全店商品）</h2>
+        <button class="btn-primary" onclick="addIngredientRow()">＋ 新增原料/半成品</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>原料 / 半成品名稱</th>
+              <th>採購規格說明</th>
+              <th class="num">採購總價 (元)</th>
+              <th class="num">總淨重 / 片數</th>
+              <th class="num">單位成本 ($/g或片)</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="ing-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 分頁四：包材管理 -->
+  <div id="view-packaging" class="hidden">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2>包材圖鑑與庫存管理</h2>
+          <span class="note">上傳包材照片並記錄數量，進貨前先看這裡就能避免買到重複的包材！</span>
+        </div>
+        <button class="btn-primary" onclick="addPackagingItem()">＋ 新增包材品項</button>
+      </div>
+
+      <div class="pkg-toolbar">
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; flex:1; max-width:520px;">
+          <input type="text" id="pkg-search-input" placeholder="搜尋包材名稱、尺寸或備註..." oninput="renderPackagingGrid()">
+        </div>
+        <div id="pkg-summary-text" class="note" style="margin:0; font-weight:600;"></div>
+      </div>
+
+      <div class="pkg-grid" id="pkg-grid"></div>
+    </div>
+  </div>
+  <!-- 分頁五：2027計畫 -->
+  <div id="view-plan" class="hidden">
+    <div class="plan-motto-banner">
+      <p class="motto">野心、執行力、堅持這三樣能讓我成為我理想中的我</p>
+      <p class="goal">2027目標-ig五千粉｜開發更多通路販售｜參加市集｜找到寄售合作｜甜品聯名</p>
+    </div>
+
+    <div id="plan-categories-view">
+      <div class="plan-cat-grid" id="plan-cat-grid"></div>
+    </div>
+
+    <div id="plan-detail-view" class="hidden">
+      <div class="card" style="min-height:420px; position:relative;">
+        <div class="plan-detail-header">
+          <button class="plan-back-btn" onclick="backToPlanCategories()" title="返回分類">‹</button>
+          <button class="btn-danger btn-sm" onclick="deleteActivePlanCategory()">刪除此分類</button>
+        </div>
+
+        <div style="margin-bottom:18px;">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span style="font-size:24px; color:#6b8e78;">🏷️</span>
+            <h2 id="plan-active-cat-title" style="margin:0; font-size:24px; color:#22252a;"></h2>
+          </div>
+          <div id="plan-active-cat-count" style="font-size:13.5px; color:#8a94a6; margin-top:4px; padding-left:36px;"></div>
+        </div>
+
+        <div id="plan-task-list"></div>
+
+        <div style="text-align:center;">
+          <button class="plan-add-task-pill" onclick="addPlanTask()">
+            <span class="circle-plus">＋</span> 新增任務
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
 </div>
 
 <script>
-    // 純食材 1 罐基礎配方比例 (總重計 270g) 與對應的原始百分比
-    const baseRecipe = {
-        "開心果": { weight: 128.8, ratio: "47.7%" },
-        "開心果膏 (Paste)": { weight: 54.3, ratio: "20.1%" },
-        "脆脆 (卡達伊夫)": { weight: 42.7, ratio: "15.8%" },
-        "油": { weight: 32.1, ratio: "11.9%" },
-        "糖": { weight: 12.2, ratio: "4.5%" }
+const STORAGE_KEY = 'dubai_choc_costing_v20';
+
+const DEFAULT_DATA = {
+  activeProductId: 'prod_q_cookie_cheese',
+  activePlanCategoryId: null,
+  planCategories: [
+    {
+      id: 'cat_today',
+      name: '今天',
+      icon: '☆',
+      tasks: []
+    },
+    {
+      id: 'cat_inbox',
+      name: '收件箱',
+      icon: '📥',
+      tasks: []
+    },
+    {
+      id: 'cat_reels',
+      name: 'Reels',
+      icon: '🏷️',
+      tasks: [
+        { id: 't_r1', title: '杜Q餅加牛奶', done: false, links: [], photos: [] },
+        { id: 't_r2', title: '杜Q餅加草莓吃播', done: false, links: [], photos: [] }
+      ]
+    },
+    {
+      id: 'cat_offline',
+      name: '實體販售',
+      icon: '🏷️',
+      tasks: []
+    }
+  ],
+  bundles: [
+    {
+      id: 'bnd_q2_jar1',
+      name: '2個杜Q餅 + 1罐開心果脆脆醬',
+      price: 899,
+      extraPack: 0,
+      items: [
+        { prodId: 'prod_q_cookie_orig', qty: 2 },
+        { prodId: 'prod_jar', qty: 1 }
+      ]
+    }
+  ],
+  packCalc: {
+    name: '9x9 蛋糕盒組',
+    qty: 100,
+    price: 0,
+    shipping: 0
+  },
+  packPresets: [
+    { id: 'preset_brownie_box', name: '布朗尼單盒包材', unitCost: 4.00 },
+    { id: 'preset_jar_pack', name: '脆脆醬單罐包材攤提', unitCost: 34.80 }
+  ],
+  packagingItems: [
+    {
+      id: 'pkg_9x9_box',
+      name: '9x9 蛋糕盒',
+      spec: '尺寸/款式備註',
+      qty: 0,
+      minAlert: 20,
+      price: 0,
+      shipping: 0,
+      packSize: 100,
+      imageData: ''
+    },
+    {
+      id: 'pkg_brownie_box',
+      name: '布朗尼單盒與貼紙',
+      spec: '單入盒裝',
+      qty: 0,
+      minAlert: 30,
+      price: 400,
+      shipping: 0,
+      packSize: 100,
+      imageData: ''
+    },
+    {
+      id: 'pkg_jar_set',
+      name: '脆脆醬玻璃瓶與氣柱/紙箱',
+      spec: '單罐包裝組合',
+      qty: 0,
+      minAlert: 15,
+      price: 3480,
+      shipping: 0,
+      packSize: 100,
+      imageData: ''
+    }
+  ],
+  ingredients: [
+    { id: 'ing_pistachio', name: '開心果 (原粒)', spec: '$628 / 765g (12/14更新)', price: 628, weight: 765, unitLabel: 'g' },
+    { id: 'ing_cashew', name: '腰果', spec: '$498 / 1.13kg (1,130g)', price: 498, weight: 1130, unitLabel: 'g' },
+    { id: 'ing_paste', name: '開心果膏 (Paste)', spec: '$439 / 600g', price: 439, weight: 600, unitLabel: 'g' },
+    { id: 'ing_pistachio_pure_paste', name: '開心果純醬 (100g果+26g油)', spec: '$85.0966 / 126g ($0.6754/g)', price: 85.0966, weight: 126, unitLabel: 'g' },
+    { id: 'ing_raw_kataifi', name: '生脆脆 (僅用於計算烤脆脆原料成本)', spec: '$4,390 / 1箱12包 (12,000g)', price: 4390, weight: 12000, unitLabel: 'g' },
+    { id: 'ing_kataifi_butter', name: '已加奶油烘烤脆脆 (所有配方統一使用)', spec: '$440.7672 / 943g (1包生脆脆$365.83+180g奶油$74.93)', price: 440.7672, weight: 943, unitLabel: 'g' },
+    { id: 'ing_oil', name: '油 (密度0.92換算)', spec: '$319 / 3L (2760g)', price: 319, weight: 2760, unitLabel: 'g' },
+    { id: 'ing_sugar', name: '糖', spec: '$36 / 1000g (1kg)', price: 36, weight: 1000, unitLabel: 'g' },
+    { id: 'ing_milk', name: '牛奶', spec: '$63 / 936mL (依1:1g換算)', price: 63, weight: 936, unitLabel: 'g' },
+    { id: 'ing_milk_powder', name: '豐力富奶粉', spec: '$769 / 2.6kg (2,600g)', price: 769, weight: 2600, unitLabel: 'g' },
+    { id: 'ing_cheese_orig', name: '原味芝士粉 / 原味起司粉', spec: '$651 / 1kg (1,000g)', price: 651, weight: 1000, unitLabel: 'g' },
+    { id: 'ing_cheese_gold', name: '金黃芝士粉 / 濃起司粉', spec: '$693 / 1kg (1,000g)', price: 693, weight: 1000, unitLabel: 'g' },
+    { id: 'ing_cream', name: '鮮奶油', spec: '$209 / 1L (1000g)', price: 209, weight: 1000, unitLabel: 'g' },
+    { id: 'ing_cocoa_butter', name: '純可可脂', spec: '$176 / 100g', price: 176, weight: 100, unitLabel: 'g' },
+    { id: 'ing_dark_choc', name: '苦甜調溫巧克力 (黑巧)', spec: '$1,970 / 2,500g', price: 1970, weight: 2500, unitLabel: 'g' },
+    { id: 'ing_white_choc', name: '白巧克力', spec: '$2,231 / 2.5kg (2,500g)', price: 2231, weight: 2500, unitLabel: 'g' },
+    { id: 'ing_marshmallow', name: '棉花糖', spec: '$219 / 1kg (1,000g)', price: 219, weight: 1000, unitLabel: 'g' },
+    { id: 'ing_cake_sheet_9x9', name: '9x9 蛋糕胚 (28x28烤盤切9片)', spec: '整盤總成本 $70.214 ÷ 9 片 = $7.8016 / 片', price: 70.214, weight: 9, unitLabel: '片', actualGramsPerUnit: 59.4 },
+    { id: 'ing_pistachio_cream', name: '開心果奶油 (100鮮奶+8糖+5純醬+5膏)', spec: '$28.2232 / 118g ($0.2392/g)', price: 28.2232, weight: 118, unitLabel: 'g' },
+    { id: 'ing_choc_glaze', name: '黑巧淋面 (1純可可脂:3黑巧)', spec: '每1份(1g可可脂+3g黑巧=4g) 成本 $4.124 ($1.0310/g)', price: 4.124, weight: 4, unitLabel: 'g' },
+    { id: 'ing_brownie_base', name: '布朗尼底 (半成品)', spec: '兩倍配方 852g 總成本 $354.24 (全蛋3顆計)', price: 354.24, weight: 852, unitLabel: 'g' },
+    { id: 'ing_sauce_7030', name: '開心果脆脆醬 70:30 (半成品)', spec: '70%醬體($0.6579/g) + 30%烤脆脆($0.4674/g) = $0.6008/g', price: 60.08, weight: 100, unitLabel: 'g' },
+    { id: 'ing_unsalted_butter', name: '無鹽奶油', spec: '$189 / 454g', price: 189, weight: 454, unitLabel: 'g' },
+    { id: 'ing_whole_egg', name: '全蛋', spec: '$9 / 1顆 (約 60g)', price: 9, weight: 60, unitLabel: 'g' },
+    { id: 'ing_cocoa_powder', name: '可可粉', spec: '$332 / 500g', price: 332, weight: 500, unitLabel: 'g' },
+    { id: 'ing_brown_sugar', name: '黃糖 / 二砂', spec: '$36 / 1,000g', price: 36, weight: 1000, unitLabel: 'g' },
+    { id: 'ing_ap_flour', name: '中筋麵粉 / 麵粉', spec: '$60 / 1,000g', price: 60, weight: 1000, unitLabel: 'g' },
+    { id: 'ing_vanilla', name: '香草精', spec: '微量忽略不計', price: 0, weight: 1000, unitLabel: 'g' },
+    { id: 'ing_salt', name: '鹽', spec: '微量忽略不計', price: 0, weight: 1000, unitLabel: 'g' }
+  ],
+  products: [
+    {
+      id: 'prod_q_cookie_cheese',
+      name: '起司杜Q餅',
+      specLabel: '單顆 49.0g (內餡31.5g/外皮17.5g)',
+      sellPrice: 110,
+      packCost: 0,
+      packDesc: '單顆包材（可於上方試算或直接修改）',
+      recipe: [
+        { ingId: 'ing_kataifi_butter', grams: 11.0 },
+        { ingId: 'ing_cashew', grams: 12.6 },
+        { ingId: 'ing_oil', grams: 3.3 },
+        { ingId: 'ing_white_choc', grams: 2.0 },
+        { ingId: 'ing_cheese_orig', grams: 3.2 },
+        { ingId: 'ing_cheese_gold', grams: 1.2 },
+        { ingId: 'ing_marshmallow', grams: 13.0 },
+        { ingId: 'ing_unsalted_butter', grams: 2.4 },
+        { ingId: 'ing_salt', grams: 0.3 }
+      ],
+      combos: [
+        { id: 'cb_qc1', name: '單顆零售 (1顆)', qty: 1, price: 110, extraPack: 0 },
+        { id: 'cb_qc4', name: '四入組 (4顆)', qty: 4, price: 420, extraPack: 0 }
+      ],
+      layers: [
+        {
+          title: '【濃起司腰果 Kadayif 內餡】（單顆 31.5g）',
+          items: [
+            'Kadayif（已加奶油烘烤脆脆）：11.0 g（佔內餡 34.88%，$5.14）',
+            '腰果：12.6 g（佔內餡 39.95%，$498/1.13kg，$5.55）',
+            '配方油：3.3 g（佔內餡 10.39%，$0.38）',
+            '白巧克力：2.0 g（佔內餡 6.39%，$2,231/2.5kg，$1.78）',
+            '原味起司粉：1.9 g（佔內餡 5.99%，$651/1kg，$1.24）',
+            '濃起司粉（金黃芝士粉）：0.6 g（佔內餡 2.00%，$693/1kg，$0.42）',
+            '鹽：0.1 g（佔內餡 0.40%，微量忽略）'
+          ]
+        },
+        {
+          title: '【雙重鹹香起司外皮】（單顆 17.5g，範圍 17~18g）',
+          items: [
+            '棉花糖：13.0 g（佔外皮 74.31%，$219/1kg，$2.85）',
+            '無鹽奶油：2.4 g（佔外皮 13.76%，$1.00）',
+            '原味起司粉：1.3 g（佔外皮 7.34%，$651/1kg，$0.85）',
+            '超濃起司粉（金黃芝士粉）：0.6 g（佔外皮 3.67%，$693/1kg，$0.42）',
+            '鹽：0.2 g（佔外皮 0.92%，微量忽略）'
+          ]
+        }
+      ]
+    },
+    {
+      id: 'prod_q_cookie_orig',
+      name: '原味杜Q餅',
+      specLabel: '單顆 49.0g (內餡31.5g/外皮17.5g)',
+      sellPrice: 120,
+      packCost: 0,
+      packDesc: '單顆包材（可於上方試算或直接修改）',
+      recipe: [
+        { ingId: 'ing_kataifi_butter', grams: 9.4 },
+        { ingId: 'ing_pistachio', grams: 14.4 },
+        { ingId: 'ing_oil', grams: 3.7 },
+        { ingId: 'ing_white_choc', grams: 3.9 },
+        { ingId: 'ing_marshmallow', grams: 12.8 },
+        { ingId: 'ing_unsalted_butter', grams: 2.5 },
+        { ingId: 'ing_milk_powder', grams: 1.0 },
+        { ingId: 'ing_cocoa_powder', grams: 1.3 }
+      ],
+      combos: [
+        { id: 'cb_q1', name: '單顆零售 (1顆)', qty: 1, price: 120, extraPack: 0 },
+        { id: 'cb_q4', name: '四入組 (4顆)', qty: 4, price: 460, extraPack: 0 }
+      ],
+      layers: [
+        {
+          title: '【開心果脆脆內餡】（31.5g｜脆脆 30%：果醬 70%）',
+          items: [
+            '脆脆（已加奶油烘烤）：9.4 g（佔總內餡 30.0%，$4.39）',
+            '純開心果泥（開心果原粒）：14.4 g（佔總內餡 45.8%，$11.82）',
+            '配方油：3.7 g（佔總內餡 11.8%，$0.43）',
+            '白巧克力：3.9 g（佔總內餡 12.4%，$2,231/2.5kg，$3.48）'
+          ]
+        },
+        {
+          title: '【雪Q餅可可外皮】（17.5g）',
+          items: [
+            '棉花糖：12.8 g（配方比 810/1120，$219/1kg，$2.80）',
+            '無鹽奶油：2.5 g（配方比 160/1120，$1.04）',
+            '豐力富奶粉：1.0 g（配方比 65/1120，$769/2.6kg，$0.30）',
+            '可可粉：1.3 g（配方比 85/1120，$0.86）'
+          ]
+        }
+      ]
+    },
+    {
+      id: 'prod_cakebox_9x9',
+      name: '杜拜巧克力蛋糕盒子',
+      specLabel: '盒子 9x9 (約284.4g)',
+      sellPrice: 570,
+      packCost: 0,
+      packDesc: '9x9 蛋糕盒與配件包材（可於上方試算或直接修改）',
+      recipe: [
+        { ingId: 'ing_cake_sheet_9x9', grams: 1 },
+        { ingId: 'ing_sauce_7030', grams: 95.0 },
+        { ingId: 'ing_pistachio_cream', grams: 100.0 },
+        { ingId: 'ing_choc_glaze', grams: 30.0 }
+      ],
+      combos: [
+        { id: 'cb_c1', name: '單盒零售 (9x9)', qty: 1, price: 570, extraPack: 0 },
+        { id: 'cb_c2', name: '兩入優惠組 (9x9)', qty: 2, price: 1100, extraPack: 0 }
+      ],
+      layers: [
+        {
+          title: '[1] 9x9 蛋糕胚（28x28 烤盤整盤 $70.214 ÷ 9 片 = $7.80 / 片）',
+          items: [
+            '全蛋：5 顆（$45.00）',
+            '牛奶：65 g（$4.38，以 $63/936mL 算）',
+            '油：50 g（$5.78）',
+            '糖：50 g（$1.80）',
+            '可可粉：15 g（$9.96）',
+            '麵粉：55 g（$3.30）',
+            '整盤總重 535g ÷ 9 片 ≈ 59.4g / 片（$70.214 ÷ 9 = $7.80）'
+          ]
+        },
+        {
+          title: '[2] 開心果脆脆醬 70:30（單盒 95.0 g，成本 $57.08）',
+          items: [
+            '醬體部分（70%，單價 $0.6579/g）：$0.6579 × 70% = $0.4605/g',
+            '脆脆部分（30%，已加奶油烘烤單價 $0.4674/g）：$0.4674 × 30% = $0.1402/g',
+            '70:30 加權總單價：$0.6008/g × 95.0g = $57.08'
+          ]
+        },
+        {
+          title: '[3] 開心果奶油（單盒 100.0 g，成本 $23.92）',
+          items: [
+            '配方基準（每100g鮮奶油 + 8g糖 + 5g開心果純醬 + 5g開心果膏 = 118g / $28.22，單價 $0.2392/g）',
+            '開心果純醬基準：100g 開心果 + 26g 油（單價 $0.6754/g）',
+            '註：若整批打發 118g 全部裝入單盒，該項成本為 $28.22'
+          ]
+        },
+        {
+          title: '[4] 黑巧淋面（單盒 30.0 g，成本 $30.93）',
+          items: [
+            '比例 1 純可可脂（$176/100g） : 3 可調溫巧克力（$1,970/2,500g）',
+            '淋面單價：$1.0310/g × 30g = $30.93'
+          ]
+        }
+      ]
+    },
+    {
+      id: 'prod_brownie',
+      name: '杜拜巧克力布朗尼',
+      specLabel: '單盒 70.5g',
+      sellPrice: 140,
+      packCost: 4.00,
+      packDesc: '盒裝與貼紙等包材 (1組)',
+      recipe: [
+        { ingId: 'ing_brownie_base', grams: 45.0 },
+        { ingId: 'ing_sauce_7030', grams: 25.0 },
+        { ingId: 'ing_pistachio', grams: 0.5 }
+      ],
+      combos: [
+        { id: 'cb_b1', name: '單盒零售 (1盒)', qty: 1, price: 140, extraPack: 0 },
+        { id: 'cb_b4', name: '四入禮盒組 (4盒)', qty: 4, price: 540, extraPack: 15 }
+      ],
+      layers: [
+        {
+          title: '[A] 布朗尼底（45.0 g，成本 $18.71）',
+          items: [
+            '苦甜調溫巧克力：約 15.85 g（$12.49）',
+            '黃糖 / 二砂：約 7.92 g（$0.29）',
+            '全蛋：約 9.14 g（$1.43，整批3顆計$27）',
+            '無鹽奶油：約 7.13 g（$2.97）',
+            '中筋麵粉：約 2.38 g（$0.14）',
+            '可可粉：約 2.11 g（$1.40）',
+            '香草精：約 0.37 g（微量忽略）',
+            '鹽：約 0.11 g（微量忽略）'
+          ]
+        },
+        {
+          title: '[B] 開心果脆脆醬 70:30（25.0 g，成本 $15.02）',
+          items: [
+            '70% 醬體（$0.6579/g）＋ 30% 已加奶油烘烤脆脆（$0.4674/g）',
+            '70:30 脆脆醬單價：$0.6008/g × 25g = $15.02'
+          ]
+        },
+        {
+          title: '[C] 表面開心果碎（0.5 g，成本 $0.41）',
+          items: ['開心果（原粒/碎）：0.50 g（$0.41）']
+        },
+        {
+          title: '[D] 包裝包材（1 組，成本 $4.00）',
+          items: ['盒裝與貼紙等包材：1 組（$4.00）']
+        }
+      ]
+    },
+    {
+      id: 'prod_jar',
+      name: '杜拜巧克力開心果脆脆醬',
+      specLabel: '單罐 270.1g',
+      sellPrice: 720,
+      packCost: 34.80,
+      packDesc: '玻璃瓶、紙箱、貼紙、氣柱與其他攤提',
+      recipe: [
+        { ingId: 'ing_pistachio', grams: 128.8 },
+        { ingId: 'ing_paste', grams: 54.3 },
+        { ingId: 'ing_kataifi_butter', grams: 42.7 },
+        { ingId: 'ing_oil', grams: 32.1 },
+        { ingId: 'ing_sugar', grams: 12.2 }
+      ],
+      combos: [
+        { id: 'cb_j1', name: '單罐零售 (1入)', qty: 1, price: 720, extraPack: 0 },
+        { id: 'cb_j2', name: '兩入優惠組 (2入)', qty: 2, price: 1340, extraPack: 0 }
+      ],
+      layers: null
+    }
+  ]
+};
+
+let state = loadState();
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    const parsed = JSON.parse(raw);
+    if (!parsed.products || parsed.products.length === 0) {
+      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+    if (!parsed.packCalc) parsed.packCalc = JSON.parse(JSON.stringify(DEFAULT_DATA.packCalc));
+    if (!Array.isArray(parsed.packPresets)) parsed.packPresets = JSON.parse(JSON.stringify(DEFAULT_DATA.packPresets));
+    if (!Array.isArray(parsed.packagingItems)) parsed.packagingItems = JSON.parse(JSON.stringify(DEFAULT_DATA.packagingItems));
+    if (!Array.isArray(parsed.bundles)) parsed.bundles = JSON.parse(JSON.stringify(DEFAULT_DATA.bundles));
+    if (!Array.isArray(parsed.planCategories)) parsed.planCategories = JSON.parse(JSON.stringify(DEFAULT_DATA.planCategories));
+    return parsed;
+  } catch (e) {
+    return JSON.parse(JSON.stringify(DEFAULT_DATA));
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {
+    alert('瀏覽器儲存空間已滿（可能是圖片較大），建議改用較小的照片或清除舊紀錄。');
+  }
+}
+
+function getIngUnitPrice(ingId) {
+  const ing = state.ingredients.find(i => i.id === ingId);
+  if (!ing || !ing.weight || ing.weight <= 0) return 0;
+  return ing.price / ing.weight;
+}
+
+function calcProductMetrics(prod) {
+  let totalWeight = 0;
+  let foodCost = 0;
+  const rows = prod.recipe.map((r, idx) => {
+    const ing = state.ingredients.find(i => i.id === r.ingId) || { name: '未知材料', price: 0, weight: 1, unitLabel: 'g' };
+    const unitPrice = getIngUnitPrice(r.ingId);
+    const itemCost = r.grams * unitPrice;
+    const physicalGrams = ing.actualGramsPerUnit ? (Number(r.grams) || 0) * ing.actualGramsPerUnit : (Number(r.grams) || 0);
+    totalWeight += physicalGrams;
+    foodCost += itemCost;
+    return {
+      idx,
+      ingId: r.ingId,
+      name: ing.name,
+      grams: Number(r.grams) || 0,
+      unitLabel: ing.unitLabel || 'g',
+      unitPrice,
+      cost: itemCost
     };
+  });
 
-    let currentMode = 'jars';
+  const packCost = Number(prod.packCost) || 0;
+  const totalCost = foodCost + packCost;
+  const sellPrice = Number(prod.sellPrice) || 0;
+  const profit = sellPrice - totalCost;
+  const margin = sellPrice > 0 ? (profit / sellPrice) * 100 : 0;
 
-    window.onload = function() {
-        initIngredientOptions();
-        calculateByJars();
+  return { rows, totalWeight, foodCost, packCost, totalCost, sellPrice, profit, margin };
+}
+
+function getPackCalcUnitCost() {
+  const qty = Math.max(1, parseFloat(document.getElementById('pack-calc-qty').value) || 1);
+  const price = parseFloat(document.getElementById('pack-calc-price').value) || 0;
+  const shipping = parseFloat(document.getElementById('pack-calc-shipping').value) || 0;
+  const total = price + shipping;
+  return { total, qty, unitCost: total / qty };
+}
+
+function renderPackCalculator() {
+  document.getElementById('pack-calc-name').value = state.packCalc.name || '';
+  const { total, unitCost } = getPackCalcUnitCost();
+  state.packCalc.qty = Math.max(1, parseFloat(document.getElementById('pack-calc-qty').value) || 1);
+  state.packCalc.price = parseFloat(document.getElementById('pack-calc-price').value) || 0;
+  state.packCalc.shipping = parseFloat(document.getElementById('pack-calc-shipping').value) || 0;
+  saveState();
+
+  document.getElementById('pack-calc-total').textContent = `$${total.toFixed(2)}`;
+  document.getElementById('pack-calc-unit').textContent = `$${unitCost.toFixed(2)}`;
+
+  const presetsEl = document.getElementById('pack-presets-list');
+  presetsEl.innerHTML = state.packPresets.map((pr) => `
+    <button class="preset-chip" onclick="applyPackPreset(${pr.unitCost}, '${pr.name.replace(/'/g, "\\'")}')">
+      套用 ${pr.name} ($${Number(pr.unitCost).toFixed(2)})
+    </button>
+  `).join('');
+}
+
+window.updatePackCalcState = function() {
+  state.packCalc.name = document.getElementById('pack-calc-name').value;
+  saveState();
+};
+
+window.applyPackCalcToProduct = function() {
+  const prod = state.products.find(p => p.id === state.activeProductId);
+  if (!prod) return;
+  const { unitCost } = getPackCalcUnitCost();
+  prod.packCost = Number(unitCost.toFixed(2));
+  const calcName = document.getElementById('pack-calc-name').value.trim();
+  if (calcName) prod.packDesc = `${calcName}（平均單組 $${prod.packCost.toFixed(2)}）`;
+  saveState();
+  renderAll();
+};
+
+window.savePackPreset = function() {
+  const { unitCost } = getPackCalcUnitCost();
+  const name = (document.getElementById('pack-calc-name').value || '').trim() || `自訂包材 $${unitCost.toFixed(2)}`;
+  state.packPresets.push({
+    id: 'preset_' + Date.now(),
+    name,
+    unitCost: Number(unitCost.toFixed(2))
+  });
+  saveState();
+  renderPackCalculator();
+};
+
+window.applyPackPreset = function(unitCost, name) {
+  const prod = state.products.find(p => p.id === state.activeProductId);
+  if (!prod) return;
+  prod.packCost = Number(unitCost) || 0;
+  prod.packDesc = name;
+  saveState();
+  renderAll();
+};
+
+/* --- 包材管理分頁邏輯 --- */
+function compressImageFile(file, maxSide = 600, quality = 0.72) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        let { width, height } = img;
+        if (width > height && width > maxSide) {
+          height = Math.round((height * maxSide) / width);
+          width = maxSide;
+        } else if (height >= width && height > maxSide) {
+          width = Math.round((width * maxSide) / height);
+          height = maxSide;
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = reject;
+      img.src = ev.target.result;
     };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
 
-    // 初始化下拉選單
-    function initIngredientOptions() {
-        const select = document.getElementById('targetIngredient');
-        select.innerHTML = '';
-        for (let key in baseRecipe) {
-            let option = document.createElement('option');
-            option.value = key;
-            option.innerText = `${key} (${baseRecipe[key].ratio})`;
-            select.appendChild(option);
-        }
+window.handlePkgImageUpload = async function(idx, inputEl) {
+  const file = inputEl.files && inputEl.files[0];
+  if (!file) return;
+  try {
+    const dataUrl = await compressImageFile(file);
+    state.packagingItems[idx].imageData = dataUrl;
+    saveState();
+    renderPackagingGrid();
+  } catch (err) {
+    alert('圖片讀取失敗，請換一張照片再試一次。');
+  }
+};
+
+window.clearPkgImage = function(idx) {
+  state.packagingItems[idx].imageData = '';
+  saveState();
+  renderBundles();
+  renderPackagingGrid();
+  renderPlanView();
+};
+
+window.adjustPkgQty = function(idx, delta) {
+  const current = Number(state.packagingItems[idx].qty) || 0;
+  state.packagingItems[idx].qty = Math.max(0, current + delta);
+  saveState();
+  renderBundles();
+  renderPackagingGrid();
+  renderPlanView();
+};
+
+window.updatePkgField = function(idx, field, val) {
+  if (field === 'name' || field === 'spec') {
+    state.packagingItems[idx][field] = val;
+  } else {
+    state.packagingItems[idx][field] = parseFloat(val) || 0;
+  }
+  saveState();
+  renderBundles();
+  renderPackagingGrid();
+  renderPlanView();
+};
+
+window.addPackagingItem = function() {
+  state.packagingItems.unshift({
+    id: 'pkg_' + Date.now(),
+    name: '新包材名稱',
+    spec: '尺寸/款式/用途',
+    qty: 1,
+    minAlert: 10,
+    price: 0,
+    shipping: 0,
+    packSize: 1,
+    imageData: ''
+  });
+  saveState();
+  renderBundles();
+  renderPackagingGrid();
+  renderPlanView();
+};
+
+window.removePackagingItem = function(idx) {
+  if (!confirm('確定要刪除這筆包材紀錄嗎？')) return;
+  state.packagingItems.splice(idx, 1);
+  saveState();
+  renderBundles();
+  renderPackagingGrid();
+  renderPlanView();
+};
+
+window.applyPkgItemToActiveProduct = function(idx) {
+  const item = state.packagingItems[idx];
+  const prod = state.products.find(p => p.id === state.activeProductId) || state.products[0];
+  if (!item || !prod) return;
+  const packSize = Math.max(1, Number(item.packSize) || 1);
+  const unitCost = ((Number(item.price) || 0) + (Number(item.shipping) || 0)) / packSize;
+  prod.packCost = Number(unitCost.toFixed(2));
+  prod.packDesc = `${item.name}${item.spec ? ' (' + item.spec + ')' : ''} - 單組 $${prod.packCost.toFixed(2)}`;
+  saveState();
+  renderAll();
+  switchTab('calc');
+  alert(`已將「${item.name}」單組成本 $${prod.packCost.toFixed(2)} 套用至「${prod.name}」！`);
+};
+
+function renderPackagingGrid() {
+  const grid = document.getElementById('pkg-grid');
+  if (!grid) return;
+  const keyword = (document.getElementById('pkg-search-input')?.value || '').trim().toLowerCase();
+
+  const filtered = state.packagingItems
+    .map((item, idx) => ({ item, idx }))
+    .filter(({ item }) => {
+      if (!keyword) return true;
+      return (item.name || '').toLowerCase().includes(keyword) ||
+             (item.spec || '').toLowerCase().includes(keyword);
+    });
+
+  const totalKinds = state.packagingItems.length;
+  const totalQty = state.packagingItems.reduce((sum, it) => sum + (Number(it.qty) || 0), 0);
+  const lowCount = state.packagingItems.filter(it => (Number(it.qty) || 0) <= (Number(it.minAlert) || 0)).length;
+  document.getElementById('pkg-summary-text').textContent =
+    `共 ${totalKinds} 種包材 · 總庫存 ${totalQty} 件/組 · 低庫存提醒 ${lowCount} 項`;
+
+  if (filtered.length === 0) {
+    grid.innerHTML = `<div class="note">查無符合的包材，請調整搜尋字或按右上角「＋ 新增包材品項」。</div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map(({ item, idx }) => {
+    const qty = Number(item.qty) || 0;
+    const minAlert = Number(item.minAlert) || 0;
+    const isLow = qty <= minAlert;
+    const packSize = Math.max(1, Number(item.packSize) || 1);
+    const totalSpend = (Number(item.price) || 0) + (Number(item.shipping) || 0);
+    const unitCost = totalSpend / packSize;
+
+    return `
+      <div class="pkg-card">
+        <div class="pkg-img-wrap">
+          ${item.imageData
+            ? `<img src="${item.imageData}" alt="${item.name}">`
+            : `<div class="pkg-img-placeholder">尚未上傳包材照片<br>點右下角上傳可避免買重複</div>`
+          }
+          <div class="pkg-img-actions">
+            <label class="btn-primary btn-sm" style="cursor:pointer; margin:0;">
+              ${item.imageData ? '換照片' : '＋ 上傳照片'}
+              <input type="file" accept="image/*" style="display:none;" onchange="handlePkgImageUpload(${idx}, this)">
+            </label>
+            ${item.imageData ? `<button class="btn-outline btn-sm" onclick="clearPkgImage(${idx})">移除</button>` : ''}
+          </div>
+        </div>
+
+        <div class="pkg-body">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+            <span class="${isLow ? 'stock-low' : 'stock-ok'}">${isLow ? `⚠ 低於提醒門檻 (${minAlert})` : '✓ 庫存充足'}</span>
+            <button class="btn-danger" onclick="removePackagingItem(${idx})">刪除</button>
+          </div>
+
+          <div>
+            <span class="note">包材名稱</span>
+            <input type="text" value="${item.name || ''}" onchange="updatePkgField(${idx}, 'name', this.value)">
+          </div>
+          <div>
+            <span class="note">規格 / 尺寸 / 備註</span>
+            <input type="text" value="${item.spec || ''}" onchange="updatePkgField(${idx}, 'spec', this.value)">
+          </div>
+
+          <div>
+            <span class="note">目前現有數量（可直接改或加減）</span>
+            <div class="pkg-qty-box">
+              <button class="btn-outline" onclick="adjustPkgQty(${idx}, -1)">－</button>
+              <input type="number" min="0" step="1" value="${qty}" onchange="updatePkgField(${idx}, 'qty', this.value)">
+              <button class="btn-outline" onclick="adjustPkgQty(${idx}, 1)">＋</button>
+              <span class="note" style="margin:0; white-space:nowrap;">提醒≤</span>
+              <input type="number" min="0" step="1" style="max-width:56px; font-size:12px;" value="${minAlert}" onchange="updatePkgField(${idx}, 'minAlert', this.value)">
+            </div>
+          </div>
+
+          <div class="pkg-row-2">
+            <div>
+              <span class="note">進價總額 (元)</span>
+              <input type="number" min="0" step="0.01" value="${item.price || 0}" onchange="updatePkgField(${idx}, 'price', this.value)">
+            </div>
+            <div>
+              <span class="note">運費 (元)</span>
+              <input type="number" min="0" step="0.01" value="${item.shipping || 0}" onchange="updatePkgField(${idx}, 'shipping', this.value)">
+            </div>
+          </div>
+
+          <div class="pkg-row-2" style="align-items:end;">
+            <div>
+              <span class="note">一包/一組數量</span>
+              <input type="number" min="1" step="1" value="${packSize}" onchange="updatePkgField(${idx}, 'packSize', this.value)">
+            </div>
+            <div style="text-align:right;">
+              <span class="note" style="display:block;">平均單組</span>
+              <strong style="color:var(--primary); font-size:15px;">$${unitCost.toFixed(2)}</strong>
+            </div>
+          </div>
+
+          <button class="btn-accent btn-sm" style="width:100%; margin-top:4px;" onclick="applyPkgItemToActiveProduct(${idx})">
+            套用單組成本至目前選取品項
+          </button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+
+function renderBundles() {
+  const container = document.getElementById('bundle-list');
+  if (!container) return;
+  if (!state.bundles || state.bundles.length === 0) {
+    container.innerHTML = `<div class="note">目前尚未建立跨品項活動組合，請點擊右上角「＋ 新增活動組合」。</div>`;
+    return;
+  }
+
+  container.innerHTML = state.bundles.map((b, bIdx) => {
+    let origPrice = 0;
+    let totalFoodCost = 0;
+    let totalPackCost = 0;
+    let totalWeight = 0;
+
+    const itemRows = b.items.map((it, iIdx) => {
+      const prod = state.products.find(p => p.id === it.prodId) || state.products[0];
+      const m = calcProductMetrics(prod);
+      const q = Number(it.qty) || 0;
+      origPrice += m.sellPrice * q;
+      totalFoodCost += m.foodCost * q;
+      totalPackCost += m.packCost * q;
+      totalWeight += m.totalWeight * q;
+
+      const optionsHtml = state.products.map(p =>
+        `<option value="${p.id}" ${p.id === it.prodId ? 'selected' : ''}>${p.name} (售價 $${p.sellPrice} / 成本 $${calcProductMetrics(p).totalCost.toFixed(2)})</option>`
+      ).join('');
+
+      return `
+        <div style="display:grid; grid-template-columns: 2fr 0.7fr auto; gap:8px; align-items:center; margin-bottom:6px;">
+          <select onchange="updateBundleItem(${bIdx}, ${iIdx}, 'prodId', this.value)">${optionsHtml}</select>
+          <input type="number" min="1" step="1" value="${q}" onchange="updateBundleItem(${bIdx}, ${iIdx}, 'qty', this.value)">
+          <button class="btn-danger" onclick="removeBundleItem(${bIdx}, ${iIdx})">✕</button>
+        </div>
+      `;
+    }).join('');
+
+    const extraPack = Number(b.extraPack) || 0;
+    const totalCost = totalFoodCost + totalPackCost + extraPack;
+    const sellPrice = Number(b.price) || 0;
+    const profit = sellPrice - totalCost;
+    const margin = sellPrice > 0 ? (profit / sellPrice) * 100 : 0;
+    const discount = origPrice - sellPrice;
+
+    return `
+      <div class="combo-item" style="background:#fff; padding:14px; margin-bottom:14px;">
+        <div style="display:grid; grid-template-columns: 1.8fr 0.9fr 0.9fr auto; gap:10px; align-items:end; margin-bottom:10px;">
+          <div>
+            <span class="note">活動組合名稱</span>
+            <input type="text" value="${b.name}" onchange="updateBundleMeta(${bIdx}, 'name', this.value)">
+          </div>
+          <div>
+            <span class="note">活動優惠售價 (元)</span>
+            <input type="number" value="${sellPrice}" onchange="updateBundleMeta(${bIdx}, 'price', this.value)">
+          </div>
+          <div>
+            <span class="note">額外禮盒/運費攤提 (元)</span>
+            <input type="number" step="0.5" value="${extraPack}" onchange="updateBundleMeta(${bIdx}, 'extraPack', this.value)">
+          </div>
+          <button class="btn-danger" onclick="removeBundle(${bIdx})">刪除組合</button>
+        </div>
+
+        <div style="background:#f9fafb; border:1px solid var(--border); border-radius:8px; padding:10px; margin-bottom:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span class="note" style="margin:0; font-weight:700; color:var(--primary);">包含商品明細</span>
+            <button class="btn-outline btn-sm" onclick="addBundleItem(${bIdx})">＋ 加入其他商品</button>
+          </div>
+          ${itemRows}
+        </div>
+
+        <div class="combo-stats">
+          <span>原價合計：<strong>$${origPrice.toFixed(0)}</strong>（現省 <strong>$${discount.toFixed(0)}</strong>）</span>
+          <span>食材成本：<strong>$${totalFoodCost.toFixed(2)}</strong></span>
+          <span>包材+額外：<strong>$${(totalPackCost + extraPack).toFixed(2)}</strong></span>
+          <span>直接總成本：<strong>$${totalCost.toFixed(2)}</strong></span>
+          <span>淨毛利：<strong class="margin-good">$${profit.toFixed(2)}</strong></span>
+          <span>真實毛利率：<strong class="margin-good">${margin.toFixed(2)}%</strong></span>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+window.addBundle = function() {
+  state.bundles.push({
+    id: 'bnd_' + Date.now(),
+    name: '新跨品項活動組合',
+    price: 500,
+    extraPack: 0,
+    items: [
+      { prodId: state.products[0]?.id || '', qty: 1 }
+    ]
+  });
+  saveState();
+  renderAll();
+};
+
+window.removeBundle = function(bIdx) {
+  if (!confirm('確定要刪除此活動組合嗎？')) return;
+  state.bundles.splice(bIdx, 1);
+  saveState();
+  renderAll();
+};
+
+window.updateBundleMeta = function(bIdx, field, val) {
+  state.bundles[bIdx][field] = field === 'name' ? val : (parseFloat(val) || 0);
+  saveState();
+  renderAll();
+};
+
+window.addBundleItem = function(bIdx) {
+  state.bundles[bIdx].items.push({ prodId: state.products[0]?.id || '', qty: 1 });
+  saveState();
+  renderAll();
+};
+
+window.removeBundleItem = function(bIdx, iIdx) {
+  state.bundles[bIdx].items.splice(iIdx, 1);
+  saveState();
+  renderAll();
+};
+
+window.updateBundleItem = function(bIdx, iIdx, field, val) {
+  state.bundles[bIdx].items[iIdx][field] = field === 'prodId' ? val : (parseFloat(val) || 0);
+  saveState();
+  renderAll();
+};
+
+
+/* --- 2027計畫（任務分類 / 子任務 / 連結與照片） --- */
+function renderPlanView() {
+  const catView = document.getElementById('plan-categories-view');
+  const detailView = document.getElementById('plan-detail-view');
+  if (!catView || !detailView) return;
+
+  if (!state.activePlanCategoryId) {
+    catView.classList.remove('hidden');
+    detailView.classList.add('hidden');
+    const grid = document.getElementById('plan-cat-grid');
+    grid.innerHTML = (state.planCategories || []).map(cat => {
+      const total = (cat.tasks || []).length;
+      const done = (cat.tasks || []).filter(t => t.done).length;
+      const countText = total > 0 ? `${total} 任務${done > 0 ? ' · 已完成 ' + done : ''}` : '';
+      return `
+        <div class="plan-cat-card" onclick="openPlanCategory('${cat.id}')">
+          <div class="plan-cat-icon">${cat.icon || '🏷️'}</div>
+          <div>
+            <div class="plan-cat-name">${cat.name}</div>
+            <div class="plan-cat-count">${countText}</div>
+          </div>
+        </div>
+      `;
+    }).join('') + `
+      <div class="plan-cat-add" onclick="addPlanCategory()">
+        <div class="plus">＋</div>
+        <span>新增分類</span>
+      </div>
+    `;
+  } else {
+    const cat = (state.planCategories || []).find(c => c.id === state.activePlanCategoryId);
+    if (!cat) {
+      state.activePlanCategoryId = null;
+      return renderPlanView();
     }
+    catView.classList.add('hidden');
+    detailView.classList.remove('hidden');
 
-    // 切換模式
-    function switchMode(mode) {
-        currentMode = mode;
-        const btns = document.querySelectorAll('.mode-btn');
-        if(mode === 'jars') {
-            btns[0].classList.add('active');
-            btns[1].classList.remove('active');
-            document.getElementById('jarsMode').style.display = 'block';
-            document.getElementById('ingredientMode').style.display = 'none';
-            calculateByJars();
-        } else {
-            btns[0].classList.remove('active');
-            btns[1].classList.add('active');
-            document.getElementById('jarsMode').style.display = 'none';
-            document.getElementById('ingredientMode').style.display = 'block';
-            calculateByIngredient();
-        }
+    document.getElementById('plan-active-cat-title').textContent = cat.name;
+    const tasks = cat.tasks || [];
+    const doneCount = tasks.filter(t => t.done).length;
+    document.getElementById('plan-active-cat-count').textContent =
+      `${tasks.length} 任務${doneCount > 0 ? `（已完成 ${doneCount}）` : ''}`;
+
+    const listEl = document.getElementById('plan-task-list');
+    if (tasks.length === 0) {
+      listEl.innerHTML = `<div class="note" style="text-align:center; padding:30px 0;">這個分類目前還沒有任務，點擊下方「＋ 新增任務」開始規劃吧！</div>`;
+    } else {
+      listEl.innerHTML = tasks.map((t, tIdx) => {
+        const linksHtml = (t.links || []).map((lk, lIdx) => `
+          <span style="display:inline-flex; align-items:center; gap:3px;">
+            <a class="plan-link-chip" href="${lk.url}" target="_blank" rel="noopener noreferrer">🔗 ${lk.label || lk.url}</a>
+            <button class="btn-danger" style="padding:1px 6px; font-size:10px; border-radius:99px;" onclick="removePlanTaskLink('${cat.id}', ${tIdx}, ${lIdx})">✕</button>
+          </span>
+        `).join('');
+
+        const photosHtml = (t.photos || []).map((src, pIdx) => `
+          <div class="plan-photo-thumb">
+            <img src="${src}" alt="任務照片">
+            <button class="plan-photo-del" onclick="removePlanTaskPhoto('${cat.id}', ${tIdx}, ${pIdx})">✕</button>
+          </div>
+        `).join('');
+
+        return `
+          <div class="plan-task-item ${t.done ? 'done' : ''}">
+            <div class="plan-task-top">
+              <button class="plan-check ${t.done ? 'checked' : ''}" onclick="togglePlanTask('${cat.id}', ${tIdx})">${t.done ? '✓' : ''}</button>
+              <div class="plan-task-title" onclick="togglePlanTask('${cat.id}', ${tIdx})">${t.title}</div>
+              <button class="btn-danger" onclick="deletePlanTask('${cat.id}', ${tIdx})">刪除</button>
+            </div>
+            ${linksHtml ? `<div class="plan-task-meta">${linksHtml}</div>` : ''}
+            ${photosHtml ? `<div class="plan-photo-grid">${photosHtml}</div>` : ''}
+            <div class="plan-task-actions">
+              <button class="btn-outline btn-sm" onclick="addPlanTaskLink('${cat.id}', ${tIdx})">＋ 加連結</button>
+              <label class="btn-outline btn-sm" style="cursor:pointer; margin:0; display:inline-flex; align-items:center;">
+                ＋ 加照片
+                <input type="file" accept="image/*" style="display:none;" onchange="addPlanTaskPhoto('${cat.id}', ${tIdx}, this)">
+              </label>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
+  }
+}
 
-    // 模式一：輸入罐數
-    function calculateByJars() {
-        const jars = parseFloat(document.getElementById('jarCount').value) || 0;
-        renderResults(jars);
-    }
+window.openPlanCategory = function(catId) {
+  state.activePlanCategoryId = catId;
+  saveState();
+  renderPlanView();
+};
 
-    // 模式二：單一材料反推
-    function calculateByIngredient() {
-        const target = document.getElementById('targetIngredient').value;
-        const weight = parseFloat(document.getElementById('ingredientWeight').value) || 0;
-        
-        const baseWeight = baseRecipe[target].weight;
-        const estimatedJars = baseWeight > 0 ? (weight / baseWeight) : 0;
-        
-        renderResults(estimatedJars, target);
-    }
+window.backToPlanCategories = function() {
+  state.activePlanCategoryId = null;
+  saveState();
+  renderPlanView();
+};
 
-    // 渲染表格
-    function renderResults(factor, highlightKey = null) {
-        const tbody = document.getElementById('recipeTableBody');
-        tbody.innerHTML = '';
+window.addPlanCategory = function() {
+  const name = prompt('請輸入新的任務分類名稱（例如：市集籌備、聯名合作）：');
+  if (!name || !name.trim()) return;
+  state.planCategories.push({
+    id: 'cat_' + Date.now(),
+    name: name.trim(),
+    icon: '🏷️',
+    tasks: []
+  });
+  saveState();
+  renderPlanView();
+};
 
-        // 如果是反推模式，最上面顯示預估可做幾罐
-        if (currentMode === 'ingredient') {
-            let row = document.createElement('tr');
-            row.classList.add('summary-box');
-            row.innerHTML = `<td colspan="2"><strong>✨ 預估可製作總罐數</strong></td><td class="text-right"><strong>${factor.toFixed(2)} 罐</strong></td>`;
-            tbody.appendChild(row);
-        }
+window.deleteActivePlanCategory = function() {
+  const cat = state.planCategories.find(c => c.id === state.activePlanCategoryId);
+  if (!cat) return;
+  if (!confirm(`確定要刪除分類「${cat.name}」以及裡面的所有任務嗎？`)) return;
+  state.planCategories = state.planCategories.filter(c => c.id !== state.activePlanCategoryId);
+  state.activePlanCategoryId = null;
+  saveState();
+  renderPlanView();
+};
 
-        // 渲染純材料克數與比例備註
-        for (let ingredient in baseRecipe) {
-            let row = document.createElement('tr');
-            if (ingredient === highlightKey) {
-                row.classList.add('highlight-row');
-            }
-            
-            // 計算原本分量與包含 3% 損耗的分量
-            let originalNeeded = baseRecipe[ingredient].weight * factor;
-            let lossNeeded = originalNeeded * 1.03; 
-            
-            let displayOriginal = originalNeeded === 0 ? 0 : originalNeeded.toFixed(1);
-            let displayLoss = lossNeeded === 0 ? 0 : lossNeeded.toFixed(1);
-            let ratio = baseRecipe[ingredient].ratio;
+window.addPlanTask = function() {
+  const cat = state.planCategories.find(c => c.id === state.activePlanCategoryId);
+  if (!cat) return;
+  const title = prompt('請輸入任務名稱（例如：杜Q餅加草莓吃播）：');
+  if (!title || !title.trim()) return;
+  if (!Array.isArray(cat.tasks)) cat.tasks = [];
+  cat.tasks.push({
+    id: 't_' + Date.now(),
+    title: title.trim(),
+    done: false,
+    links: [],
+    photos: []
+  });
+  saveState();
+  renderPlanView();
+};
 
-            row.innerHTML = `
-                <td><strong>${ingredient}</strong><span class="ratio-hint">比例: ${ratio}</span></td>
-                <td class="text-right"><span>${displayOriginal}</span><span class="unit">g</span></td>
-                <td class="text-right loss-col"><span>${displayLoss}</span><span class="unit">g</span></td>
-            `;
-            tbody.appendChild(row);
-        }
-    }
+window.togglePlanTask = function(catId, tIdx) {
+  const cat = state.planCategories.find(c => c.id === catId);
+  if (!cat || !cat.tasks[tIdx]) return;
+  cat.tasks[tIdx].done = !cat.tasks[tIdx].done;
+  saveState();
+  renderPlanView();
+};
+
+window.deletePlanTask = function(catId, tIdx) {
+  const cat = state.planCategories.find(c => c.id === catId);
+  if (!cat || !cat.tasks[tIdx]) return;
+  if (!confirm('確定要刪除這個任務嗎？')) return;
+  cat.tasks.splice(tIdx, 1);
+  saveState();
+  renderPlanView();
+};
+
+window.addPlanTaskLink = function(catId, tIdx) {
+  const cat = state.planCategories.find(c => c.id === catId);
+  if (!cat || !cat.tasks[tIdx]) return;
+  const url = prompt('請貼上參考連結網址（例如 https://...）：');
+  if (!url || !url.trim()) return;
+  const cleanUrl = url.trim().startsWith('http') ? url.trim() : 'https://' + url.trim();
+  const label = prompt('請輸入連結顯示名稱（可留空）：', '參考連結') || '參考連結';
+  if (!Array.isArray(cat.tasks[tIdx].links)) cat.tasks[tIdx].links = [];
+  cat.tasks[tIdx].links.push({ label: label.trim(), url: cleanUrl });
+  saveState();
+  renderPlanView();
+};
+
+window.removePlanTaskLink = function(catId, tIdx, lIdx) {
+  const cat = state.planCategories.find(c => c.id === catId);
+  if (!cat || !cat.tasks[tIdx]) return;
+  cat.tasks[tIdx].links.splice(lIdx, 1);
+  saveState();
+  renderPlanView();
+};
+
+window.addPlanTaskPhoto = async function(catId, tIdx, inputEl) {
+  const file = inputEl.files && inputEl.files[0];
+  if (!file) return;
+  const cat = state.planCategories.find(c => c.id === catId);
+  if (!cat || !cat.tasks[tIdx]) return;
+  try {
+    const dataUrl = await compressImageFile(file);
+    if (!Array.isArray(cat.tasks[tIdx].photos)) cat.tasks[tIdx].photos = [];
+    cat.tasks[tIdx].photos.push(dataUrl);
+    saveState();
+    renderPlanView();
+  } catch (e) {
+    alert('照片讀取失敗，請換一張再試一次。');
+  }
+};
+
+window.removePlanTaskPhoto = function(catId, tIdx, pIdx) {
+  const cat = state.planCategories.find(c => c.id === catId);
+  if (!cat || !cat.tasks[tIdx]) return;
+  cat.tasks[tIdx].photos.splice(pIdx, 1);
+  saveState();
+  renderPlanView();
+};
+
+function renderAll() {
+  renderProductCards();
+  renderActiveProduct();
+  renderOverviewTable();
+  renderIngredientsTable();
+  renderBundles();
+  renderPackagingGrid();
+  renderPlanView();
+}
+
+function renderProductCards() {
+  const container = document.getElementById('product-cards');
+  container.innerHTML = state.products.map(p => {
+    const m = calcProductMetrics(p);
+    const isActive = p.id === state.activeProductId;
+    return `
+      <div class="prod-card ${isActive ? 'active' : ''}" onclick="selectProduct('${p.id}')">
+        <span class="badge">${p.specLabel || '標準規格'}</span>
+        <h3>${p.name}</h3>
+        <div class="prod-meta">
+          <span>售價 <strong>$${m.sellPrice.toFixed(0)}</strong></span>
+          <span>總成本 <strong>$${m.totalCost.toFixed(2)}</strong></span>
+          <span>毛利率 <strong style="color:var(--success)">${m.margin.toFixed(2)}%</strong></span>
+        </div>
+      </div>
+    `;
+  }).join('') + `
+    <div class="prod-card add-card" onclick="addNewProduct()">
+      <div class="add-icon">＋</div>
+      <div class="add-label">新增品項</div>
+      <div class="add-sub">建立新甜點與配方</div>
+    </div>
+  `;
+}
+
+function renderActiveProduct() {
+  const prod = state.products.find(p => p.id === state.activeProductId) || state.products[0];
+  if (!prod) return;
+  state.activeProductId = prod.id;
+
+  const m = calcProductMetrics(prod);
+
+  document.getElementById('active-prod-title').textContent = `${prod.name}（${prod.specLabel}）`;
+  document.getElementById('active-prod-subtitle').textContent = prod.packDesc ? `包材明細：${prod.packDesc}` : '';
+
+  document.getElementById('product-kpis').innerHTML = `
+    <div class="kpi">
+      <span>純食材成本 (約${m.totalWeight.toFixed(1)}g)</span>
+      <strong>$${m.foodCost.toFixed(2)}</strong>
+    </div>
+    <div class="kpi">
+      <span>包材與攤提</span>
+      <strong>$${m.packCost.toFixed(2)}</strong>
+    </div>
+    <div class="kpi">
+      <span>直接總成本</span>
+      <strong>$${m.totalCost.toFixed(2)}</strong>
+    </div>
+    <div class="kpi highlight">
+      <span>單份毛利 / 毛利率</span>
+      <strong>$${m.profit.toFixed(2)} (${m.margin.toFixed(1)}%)</strong>
+    </div>
+  `;
+
+  const tbody = document.getElementById('recipe-tbody');
+  tbody.innerHTML = m.rows.map(r => {
+    const costPct = m.foodCost > 0 ? (r.cost / m.foodCost) * 100 : 0;
+    return `
+      <tr>
+        <td>${r.name}</td>
+        <td class="num"><input type="number" step="0.1" value="${r.grams}" onchange="updateRecipeGrams(${r.idx}, this.value)"></td>
+        <td class="num">${costPct.toFixed(1)}%</td>
+        <td class="num">$${r.unitPrice.toFixed(4)} / ${r.unitLabel}</td>
+        <td class="num"><strong>$${r.cost.toFixed(2)}</strong></td>
+        <td class="num"><button class="btn-danger" onclick="removeRecipeRow(${r.idx})">✕</button></td>
+      </tr>
+    `;
+  }).join('');
+
+  document.getElementById('recipe-tfoot').innerHTML = `
+    <tr style="background:#f9fafb; font-weight:700;">
+      <td>純食材合計</td>
+      <td class="num">約 ${m.totalWeight.toFixed(1)} g</td>
+      <td class="num">100.0%</td>
+      <td class="num">-</td>
+      <td class="num">$${m.foodCost.toFixed(2)}</td>
+      <td></td>
+    </tr>
+    <tr style="background:#fbf5e6; font-weight:700;">
+      <td>＋ 包材與攤提成本</td>
+      <td class="num">1 組</td>
+      <td class="num">-</td>
+      <td class="num">-</td>
+      <td class="num">$${m.packCost.toFixed(2)}</td>
+      <td></td>
+    </tr>
+    <tr style="background:#e8f1ed; font-weight:700; color:var(--primary);">
+      <td>單份直接總成本</td>
+      <td class="num">-</td>
+      <td class="num">-</td>
+      <td class="num">-</td>
+      <td class="num">$${m.totalCost.toFixed(2)}</td>
+      <td></td>
+    </tr>
+  `;
+
+  document.getElementById('add-ing-select').innerHTML = state.ingredients.map(i =>
+    `<option value="${i.id}">${i.name} ($${getIngUnitPrice(i.id).toFixed(4)}/${i.unitLabel || 'g'})</option>`
+  ).join('');
+
+  const layerContainer = document.getElementById('layer-breakdown-container');
+  if (prod.layers && prod.layers.length > 0) {
+    layerContainer.innerHTML = `
+      <div class="breakdown-box">
+        <h4>配方製作與成本拆解說明</h4>
+        ${prod.layers.map(l => `
+          <div class="layer-group">
+            <div class="layer-title">${l.title}</div>
+            <div class="layer-items">
+              ${l.items.map(it => `<div>• ${it}</div>`).join('')}
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  } else {
+    layerContainer.innerHTML = '';
+  }
+
+  document.getElementById('pack-calc-qty').value = state.packCalc.qty ?? 100;
+  document.getElementById('pack-calc-price').value = state.packCalc.price ?? 0;
+  document.getElementById('pack-calc-shipping').value = state.packCalc.shipping ?? 0;
+  renderPackCalculator();
+
+  document.getElementById('input-pack-cost').value = prod.packCost;
+  document.getElementById('input-sell-price').value = prod.sellPrice;
+  document.getElementById('input-pack-desc').value = prod.packDesc || '';
+  updateSuggestedPricePreview(m.totalCost);
+
+  const comboList = document.getElementById('combo-list');
+  comboList.innerHTML = prod.combos.map((c, cIdx) => {
+    const comboCost = m.totalCost * c.qty + (Number(c.extraPack) || 0);
+    const comboProfit = c.price - comboCost;
+    const comboMargin = c.price > 0 ? (comboProfit / c.price) * 100 : 0;
+    const unitProfit = c.qty > 0 ? comboProfit / c.qty : 0;
+    return `
+      <div class="combo-item">
+        <div class="combo-top">
+          <div>
+            <span class="note">組合名稱</span>
+            <input type="text" value="${c.name}" onchange="updateCombo(${cIdx}, 'name', this.value)">
+          </div>
+          <div>
+            <span class="note">入數</span>
+            <input type="number" min="1" value="${c.qty}" onchange="updateCombo(${cIdx}, 'qty', this.value)">
+          </div>
+          <div>
+            <span class="note">組合售價</span>
+            <input type="number" value="${c.price}" onchange="updateCombo(${cIdx}, 'price', this.value)">
+          </div>
+          <div>
+            <span class="note">額外包材</span>
+            <input type="number" step="0.5" value="${c.extraPack || 0}" onchange="updateCombo(${cIdx}, 'extraPack', this.value)">
+          </div>
+          <div style="padding-top:16px;">
+            <button class="btn-danger" onclick="removeCombo(${cIdx})">✕</button>
+          </div>
+        </div>
+        <div class="combo-stats">
+          <span>總成本：<strong>$${comboCost.toFixed(2)}</strong></span>
+          <span>淨毛利：<strong class="margin-good">$${comboProfit.toFixed(2)}</strong> (均 $${unitProfit.toFixed(1)}/入)</span>
+          <span>毛利率：<strong class="margin-good">${comboMargin.toFixed(2)}%</strong></span>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function updateSuggestedPricePreview(totalCost) {
+  const target = Number(document.getElementById('target-margin-input').value) || 0;
+  if (target >= 100 || target < 0) {
+    document.getElementById('suggested-price-text').textContent = '無效';
+    return;
+  }
+  const suggested = totalCost / (1 - target / 100);
+  document.getElementById('suggested-price-text').textContent = `$${Math.ceil(suggested)}`;
+}
+
+document.getElementById('target-margin-input').addEventListener('input', () => {
+  const prod = state.products.find(p => p.id === state.activeProductId);
+  if (!prod) return;
+  const m = calcProductMetrics(prod);
+  updateSuggestedPricePreview(m.totalCost);
+});
+
+function applyTargetMargin() {
+  const prod = state.products.find(p => p.id === state.activeProductId);
+  if (!prod) return;
+  const target = Number(document.getElementById('target-margin-input').value) || 0;
+  if (target >= 100 || target < 0) return;
+  const m = calcProductMetrics(prod);
+  prod.sellPrice = Math.ceil(m.totalCost / (1 - target / 100));
+  saveState();
+  renderAll();
+}
+
+function renderOverviewTable() {
+  const tbody = document.getElementById('overview-tbody');
+  let html = '';
+  state.products.forEach(p => {
+    const m = calcProductMetrics(p);
+    html += `
+      <tr>
+        <td><strong>${p.name}</strong></td>
+        <td class="num">約 ${m.totalWeight.toFixed(1)} g</td>
+        <td class="num">$${m.sellPrice.toFixed(0)}</td>
+        <td class="num">$${m.foodCost.toFixed(2)}</td>
+        <td class="num">$${m.packCost.toFixed(2)}</td>
+        <td class="num"><strong>$${m.totalCost.toFixed(2)}</strong></td>
+        <td class="num margin-good">$${m.profit.toFixed(2)}</td>
+        <td class="num margin-good">${m.margin.toFixed(2)}%</td>
+      </tr>
+    `;
+    p.combos.forEach(c => {
+      if (c.qty > 1) {
+        const totalCost = m.totalCost * c.qty + (Number(c.extraPack) || 0);
+        const profit = c.price - totalCost;
+        const margin = c.price > 0 ? (profit / c.price) * 100 : 0;
+        html += `
+          <tr style="background:#fcfcfd;">
+            <td style="padding-left:22px;">↳ ${p.name} - ${c.name}</td>
+            <td class="num">約 ${(m.totalWeight * c.qty).toFixed(1)} g</td>
+            <td class="num">$${c.price.toFixed(0)}</td>
+            <td class="num">$${(m.foodCost * c.qty).toFixed(2)}</td>
+            <td class="num">$${(m.packCost * c.qty + (Number(c.extraPack) || 0)).toFixed(2)}</td>
+            <td class="num">$${totalCost.toFixed(2)}</td>
+            <td class="num margin-good">$${profit.toFixed(2)}</td>
+            <td class="num margin-good">${margin.toFixed(2)}%</td>
+          </tr>
+        `;
+      }
+    });
+  });
+  if (state.bundles && state.bundles.length > 0) {
+    state.bundles.forEach(b => {
+      let totalWeight = 0, foodCost = 0, packCost = 0;
+      b.items.forEach(it => {
+        const prod = state.products.find(p => p.id === it.prodId);
+        if (!prod) return;
+        const m = calcProductMetrics(prod);
+        const q = Number(it.qty) || 0;
+        totalWeight += m.totalWeight * q;
+        foodCost += m.foodCost * q;
+        packCost += m.packCost * q;
+      });
+      packCost += (Number(b.extraPack) || 0);
+      const totalCost = foodCost + packCost;
+      const profit = b.price - totalCost;
+      const margin = b.price > 0 ? (profit / b.price) * 100 : 0;
+      html += `
+        <tr style="background:#fbf5e6;">
+          <td><strong>🎁 跨品項活動：${b.name}</strong></td>
+          <td class="num">約 ${totalWeight.toFixed(1)} g</td>
+          <td class="num">$${Number(b.price).toFixed(0)}</td>
+          <td class="num">$${foodCost.toFixed(2)}</td>
+          <td class="num">$${packCost.toFixed(2)}</td>
+          <td class="num"><strong>$${totalCost.toFixed(2)}</strong></td>
+          <td class="num margin-good">$${profit.toFixed(2)}</td>
+          <td class="num margin-good">${margin.toFixed(2)}%</td>
+        </tr>
+      `;
+    });
+  }
+  tbody.innerHTML = html;
+}
+
+function renderIngredientsTable() {
+  const tbody = document.getElementById('ing-tbody');
+  tbody.innerHTML = state.ingredients.map((ing, idx) => {
+    const unit = getIngUnitPrice(ing.id);
+    return `
+      <tr>
+        <td><input type="text" value="${ing.name}" onchange="updateIng(${idx}, 'name', this.value)"></td>
+        <td><input type="text" value="${ing.spec || ''}" onchange="updateIng(${idx}, 'spec', this.value)"></td>
+        <td class="num"><input type="number" step="0.01" value="${ing.price}" onchange="updateIng(${idx}, 'price', this.value)"></td>
+        <td class="num"><input type="number" step="0.1" value="${ing.weight}" onchange="updateIng(${idx}, 'weight', this.value)"></td>
+        <td class="num"><strong>$${unit.toFixed(4)} / ${ing.unitLabel || 'g'}</strong></td>
+        <td class="num"><button class="btn-danger" onclick="removeIng(${idx})">✕</button></td>
+      </tr>
+    `;
+  }).join('');
+}
+
+window.selectProduct = function(id) {
+  state.activeProductId = id;
+  saveState();
+  renderAll();
+};
+
+window.switchTab = function(tab) {
+  ['calc', 'overview', 'bundles', 'ingredients', 'packaging', 'plan'].forEach(t => {
+    document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+    document.getElementById(`tab-${t}`).classList.toggle('active', t === tab);
+  });
+};
+
+window.updateRecipeGrams = function(idx, val) {
+  const prod = state.products.find(p => p.id === state.activeProductId);
+  if (!prod) return;
+  prod.recipe[idx].grams = parseFloat(val) || 0;
+  saveState();
+  renderAll();
+};
+
+window.removeRecipeRow = function(idx) {
+  const prod = state.products.find(p => p.id === state.activeProductId);
+  if (!prod) return;
+  prod.recipe.splice(idx, 1);
+  saveState();
+  renderAll();
+};
+
+window.addRecipeRow = function() {
+  const prod = state.products.find(p => p.id === state.activeProductId);
+  if (!prod) return;
+  const ingId = document.getElementById('add-ing-select').value;
+  const grams = parseFloat(document.getElementById('add-ing-grams').value) || 0;
+  if (!ingId || grams <= 0) return alert('請選擇材料並輸入大於 0 的數量');
+  prod.recipe.push({ ingId, grams });
+  document.getElementById('add-ing-grams').value = '';
+  saveState();
+  renderAll();
+};
+
+window.updateProductMeta = function() {
+  const prod = state.products.find(p => p.id === state.activeProductId);
+  if (!prod) return;
+  prod.sellPrice = parseFloat(document.getElementById('input-sell-price').value) || 0;
+  prod.packCost = parseFloat(document.getElementById('input-pack-cost').value) || 0;
+  prod.packDesc = document.getElementById('input-pack-desc').value;
+  saveState();
+  renderAll();
+};
+
+window.addComboRow = function() {
+  const prod = state.products.find(p => p.id === state.activeProductId);
+  if (!prod) return;
+  prod.combos.push({
+    id: 'cb_' + Date.now(),
+    name: '新優惠組合',
+    qty: 2,
+    price: prod.sellPrice * 2,
+    extraPack: 0
+  });
+  saveState();
+  renderAll();
+};
+
+window.updateCombo = function(idx, field, val) {
+  const prod = state.products.find(p => p.id === state.activeProductId);
+  if (!prod) return;
+  prod.combos[idx][field] = field === 'name' ? val : (parseFloat(val) || 0);
+  saveState();
+  renderAll();
+};
+
+window.removeCombo = function(idx) {
+  const prod = state.products.find(p => p.id === state.activeProductId);
+  if (!prod) return;
+  prod.combos.splice(idx, 1);
+  saveState();
+  renderAll();
+};
+
+window.updateIng = function(idx, field, val) {
+  state.ingredients[idx][field] = (field === 'name' || field === 'spec') ? val : (parseFloat(val) || 0);
+  saveState();
+  renderAll();
+};
+
+window.addIngredientRow = function() {
+  state.ingredients.push({
+    id: 'ing_' + Date.now(),
+    name: '新原料名稱',
+    spec: '採購規格',
+    price: 100,
+    weight: 1000,
+    unitLabel: 'g'
+  });
+  saveState();
+  renderAll();
+};
+
+window.removeIng = function(idx) {
+  if (!confirm('確定要刪除此原料嗎？')) return;
+  state.ingredients.splice(idx, 1);
+  saveState();
+  renderAll();
+};
+
+window.addNewProduct = function() {
+  const name = prompt('請輸入新品項名稱（例如：杜拜巧克力千層）：');
+  if (!name) return;
+  const spec = prompt('請輸入單份規格（例如：單份 120g）：', '單份 100g') || '單份';
+  const newId = 'prod_' + Date.now();
+  state.products.push({
+    id: newId,
+    name,
+    specLabel: spec,
+    sellPrice: 200,
+    packCost: 10,
+    packDesc: '基本包材',
+    recipe: [
+      { ingId: state.ingredients[0]?.id || 'ing_pistachio', grams: 30 }
+    ],
+    combos: [
+      { id: 'cb_' + Date.now(), name: '單入零售', qty: 1, price: 200, extraPack: 0 }
+    ],
+    layers: null
+  });
+  state.activeProductId = newId;
+  saveState();
+  renderAll();
+};
+
+window.resetDefaultData = function() {
+  if (!confirm('確定要恢復為最新預設資料嗎？')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  state = JSON.parse(JSON.stringify(DEFAULT_DATA));
+  renderAll();
+};
+
+renderAll();
 </script>
-
 </body>
 </html>
+```[cite: 10]
