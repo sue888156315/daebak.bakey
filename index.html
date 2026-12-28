@@ -1203,7 +1203,7 @@
             <button class="plan-back-btn" onclick="closeContentPlanner()" title="返回分類">‹</button>
             <div>
               <h2 style="margin:0; font-size:20px; color:var(--primary);">📅 2027 貼文規劃行事曆與清單</h2>
-              <span class="note">點擊月曆日期可編輯排程、文案與照片；清單依發布日期排序，預設只顯示第一張照片。</span>
+              <span class="note"></span>
             </div>
           </div>
           <button class="btn-primary" onclick="openPlannerModal(null)">＋ 新增貼文排程</button>
@@ -1272,7 +1272,7 @@
 </div>
 
 <script>
-const STORAGE_KEY = 'dubai_choc_costing_v20';
+const STORAGE_KEY = 'dubai_choc_costing_v25';
 
 const DEFAULT_DATA = {
   activeProductId: 'prod_q_cookie_cheese',
@@ -1422,8 +1422,14 @@ const DEFAULT_DATA = {
     { id: 'ing_cocoa_powder', name: '可可粉', spec: '$332 / 500g', price: 332, weight: 500, unitLabel: 'g' },
     { id: 'ing_brown_sugar', name: '黃糖 / 二砂', spec: '$36 / 1,000g', price: 36, weight: 1000, unitLabel: 'g' },
     { id: 'ing_ap_flour', name: '中筋麵粉 / 麵粉', spec: '$60 / 1,000g', price: 60, weight: 1000, unitLabel: 'g' },
+    { id: 'ing_cake_flour', name: '低筋麵粉', spec: '$60 / 1,000g (預設沿用麵粉單價，可自行調整)', price: 60, weight: 1000, unitLabel: 'g' },
     { id: 'ing_vanilla', name: '香草精', spec: '微量忽略不計', price: 0, weight: 1000, unitLabel: 'g' },
-    { id: 'ing_salt', name: '鹽', spec: '微量忽略不計', price: 0, weight: 1000, unitLabel: 'g' }
+    { id: 'ing_salt', name: '鹽', spec: '微量忽略不計', price: 0, weight: 1000, unitLabel: 'g' },
+    { id: 'ing_president_butter', name: '總統牌發酵奶油', spec: '$237 / 500g', price: 237, weight: 500, unitLabel: 'g' },
+    { id: 'ing_powdered_sugar', name: '糖粉', spec: '$25 / 450g', price: 25, weight: 450, unitLabel: 'g' },
+    { id: 'ing_almond_flour', name: '杏仁粉', spec: '$108 / 200g', price: 108, weight: 200, unitLabel: 'g' },
+    { id: 'ing_cookie_stick_dough', name: '原味餅乾棒麵糰 (16根份量)', spec: '奶油150+糖粉85+蛋60+香草1+低筋240+杏仁粉60+鹽2 (598g/16根)', price: 131.62, weight: 16, unitLabel: '根', actualGramsPerUnit: 37.38 },
+    { id: 'ing_promax_sauce', name: '餅乾棒開心果沾醬 (100果+25油+30白巧+5糖)', spec: '160g 配方混拌', price: 111.9330, weight: 160, unitLabel: 'g' },
   ],
   products: [
     {
@@ -1636,6 +1642,46 @@ const DEFAULT_DATA = {
         { id: 'cb_j2', name: '兩入優惠組 (2入)', qty: 2, price: 1340, extraPack: 0 }
       ],
       layers: null
+    },
+    {
+      id: 'prod_cookie_promax',
+      name: '杜拜巧克力餅乾promax',
+      specLabel: '單支均重 93.6g (實測5支均)',
+      sellPrice: 180,
+      packCost: 0,
+      packDesc: '單支包材（可於上方試算或直接修改）',
+      recipe: [
+        { ingId: 'ing_cookie_stick_dough', grams: 1 },
+        { ingId: 'ing_kataifi_butter', grams: 27.3 },
+        { ingId: 'ing_promax_sauce', grams: 24.9 },
+        { ingId: 'ing_dark_choc', grams: 4.0 }
+      ],
+      combos: [
+        { id: 'cb_pm1', name: '單支零售 (1支)', qty: 1, price: 180, extraPack: 0 },
+        { id: 'cb_pm3', name: '三支組合 (3支)', qty: 3, price: 520, extraPack: 0 }
+      ],
+      layers: [
+        {
+          title: '【原味餅乾棒麵糰】（15.5×1.5cm，16 根份量總成本 $131.62，單根均攤 $8.23）',
+          items: [
+            '總統牌發酵奶油 150g ($237/500g = $71.10)',
+            '糖粉 85g ($25/450g = $4.72)',
+            '雞蛋 60g ($9.00)、香草精 1g',
+            '低筋麵粉 240g ($14.40)、杏仁粉 60g ($108/200g = $32.40)、鹽 2g'
+          ]
+        },
+        {
+          title: '【實測 5 支重量與沾醬紀錄】（烤後均重 64.7g + 沾醬均重 24.9g + 純調溫巧克力 4g = 93.6g）',
+          items: [
+            '第1支：69g + 27g 醬',
+            '第2支：61g + 25.5g 醬',
+            '第3支：62g + 24g 醬',
+            '第4支：63g + 25g 醬',
+            '第5支：68.5g + 23g 醬',
+            '沾醬比例：開心果泥 100g + 油 25g + 白巧克力 30g + 糖 5g'
+          ]
+        }
+      ]
     }
   ]
 };
@@ -1824,8 +1870,7 @@ window.clearPkgImage = function(idx) {
 };
 
 window.adjustPkgQty = function(idx, delta) {
-  const current = Number(state.packagingItems[idx].qty) || 0
-;
+  const current = Number(state.packagingItems[idx].qty) || 0;
   state.packagingItems[idx].qty = Math.max(0, current + delta);
   saveState();
   renderBundles();
